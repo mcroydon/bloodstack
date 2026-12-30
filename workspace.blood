@@ -1,0 +1,8 @@
+Workspace {
+    toolchain: "0.0.28"
+    members: [
+        "pkg/catalog",
+        "pkg/layout",
+        "app/sitegen",
+    ]
+}

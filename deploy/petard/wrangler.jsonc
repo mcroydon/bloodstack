@@ -1,0 +1,22 @@
+{
+  "name": "bloodstack-petard",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../../dist/petard",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    {
+      "pattern": "petard.bloodstack.org",
+      "custom_domain": true
+    }
+  ]
+}

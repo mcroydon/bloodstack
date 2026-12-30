@@ -1,0 +1,26 @@
+{
+  "name": "bloodstack-org",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../../dist/bloodstack",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    {
+      "pattern": "bloodstack.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.bloodstack.org",
+      "custom_domain": true
+    }
+  ]
+}

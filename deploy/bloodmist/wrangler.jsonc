@@ -1,0 +1,22 @@
+{
+  "name": "bloodstack-bloodmist",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../../dist/bloodmist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    {
+      "pattern": "bloodmist.bloodstack.org",
+      "custom_domain": true
+    }
+  ]
+}

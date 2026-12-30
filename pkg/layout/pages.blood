@@ -1,0 +1,571 @@
+/// Shared Tier 0 (`0 B JS, 0 B WASM`) `blood-web` page layouts for https://bloodstack.org
+/// and every https://<project>.bloodstack.org static marketing site.
+namespace layout
+
+pub struct SiteAssets {
+    pub css_url: str
+    pub favicon_url: str
+    pub arch_svg_url: str
+    pub screenshot_url: str
+    pub wrk_demo_url: str
+}
+
+priv fn draw_brand_svg(mut v: web.View<web.NoMsg>) {
+    v.svg("0 0 32 32") { v =>
+        v.class("brand__icon")
+        v.aria_hidden()
+        v.svg_rect { v =>
+            v.attr("x", "2.5"); v.attr("y", "2.5"); v.attr("width", "27"); v.attr("height", "27"); v.attr("rx", "6")
+            v.attr("fill", "none"); v.attr("stroke", "currentColor"); v.attr("stroke-width", "2.2")
+        }
+        v.svg_path_with("M 16 8 C 16 8 10.5 14.8 10.5 18.6 A 5.5 5.5 0 0 0 21.5 18.6 C 21.5 14.8 16 8 16 8 Z") { v =>
+            v.attr("fill", "#e11d48")
+        }
+    }
+}
+
+priv fn draw_eco_bar(active_slug: str, mut v: web.View<web.NoMsg>) {
+    let projects = catalog.all_projects()
+    v.header { v =>
+        v.class("eco-bar")
+        v.div { v =>
+            v.class("eco-bar__inner")
+            v.a(catalog.HUB_URL) { v =>
+                v.class("brand")
+                draw_brand_svg(mut v)
+                v.span { v => v.text("bloodstack") }
+                v.span { v => v.class("brand__tag"); v.text("Blood ${catalog.BLOOD_TOOLCHAIN}") }
+            }
+            v.nav { v =>
+                v.class("eco-nav")
+                v.aria_label("Bloodstack ecosystem")
+                for i in 0u64..projects.len() {
+                    let p = projects[i]
+                    let cls = if p.slug == active_slug { "eco-nav__link eco-nav__link--active" } else { "eco-nav__link" }
+                    v.a(p.site_url()) { v =>
+                        v.class(cls)
+                        v.text(p.name)
+                    }
+                }
+                v.a(catalog.DEMO_URL) { v =>
+                    v.class("eco-nav__demo")
+                    v.text("Live Demo ->")
+                }
+            }
+        }
+    }
+}
+
+priv fn draw_preview_banner(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("preview-banner")
+        v.div { v =>
+            v.class("preview-banner__inner")
+            v.div { v =>
+                v.span { v => v.class("preview-pill"); v.text("Early Preview") }
+                v.span { v =>
+                    v.text("Built on Blood ${catalog.BLOOD_TOOLCHAIN} (pre-1.0, MIT licensed). High-performance standalone systems software — actively evolving and not yet production-hardened.")
+                }
+            }
+            v.a(catalog.DEMO_URL) { v =>
+                v.text("Try the live stack at demo.bloodstack.org ->")
+            }
+        }
+    }
+}
+
+priv fn draw_eco_directory(active_slug: str, mut v: web.View<web.NoMsg>) {
+    let projects = catalog.all_projects()
+    v.section { v =>
+        v.class("section")
+        v.div { v =>
+            v.class("section__head")
+            v.span { v => v.class("section__kicker"); v.text("THE BLOODSTACK ECOSYSTEM") }
+            v.h2 { v => v.text("Explore every standalone tool") }
+            v.p { v =>
+                v.class("section__sub")
+                v.text("Use any binary on its own, or compose them into a single-binary or distributed edge platform with Bloodmist.")
+            }
+        }
+        v.div { v =>
+            v.class("eco-grid")
+            let hub_cls = if active_slug == "bloodstack" { "eco-tile eco-tile--current" } else { "eco-tile" }
+            v.a(catalog.HUB_URL) { v =>
+                v.class(hub_cls)
+                v.span { v => v.class("eco-tile__name"); v.text("bloodstack.org") }
+                v.span { v => v.class("eco-tile__role"); v.text("Ecosystem overview & architecture") }
+            }
+            for i in 0u64..projects.len() {
+                let p = projects[i]
+                let cls = if p.slug == active_slug { "eco-tile eco-tile--current" } else { "eco-tile" }
+                v.a(p.site_url()) { v =>
+                    v.class(cls)
+                    v.span { v => v.class("eco-tile__name"); v.text("${p.name} (${p.version})") }
+                    v.span { v => v.class("eco-tile__role"); v.text(p.short_role) }
+                }
+            }
+            v.a(catalog.DEMO_URL) { v =>
+                v.class("eco-tile")
+                v.span { v => v.class("eco-tile__name"); v.text("demo.bloodstack.org ->") }
+                v.span { v => v.class("eco-tile__role"); v.text("Interactive live Bloodmist cluster") }
+            }
+        }
+    }
+}
+
+priv fn draw_footer(mut v: web.View<web.NoMsg>) {
+    let projects = catalog.all_projects()
+    v.footer { v =>
+        v.class("footer")
+        v.div { v =>
+            v.p { v =>
+                v.text("Bloodstack — Early Preview on Blood ${catalog.BLOOD_TOOLCHAIN} · MIT License · Generated with 0 B JS by ")
+                v.a(catalog.BLOOD_WEB_URL) { v => v.target_blank(); v.text("blood-web") }
+                v.text(".")
+            }
+        }
+        v.div { v =>
+            v.class("footer__links")
+            v.a(catalog.HUB_URL) { v => v.text("bloodstack.org") }
+            for i in 0u64..projects.len() {
+                let p = projects[i]
+                v.a(p.site_url()) { v => v.text(p.name) }
+            }
+            v.a(catalog.DEMO_URL) { v => v.text("demo") }
+            v.a(catalog.GITHUB_ORG_URL) { v => v.target_blank(); v.text("GitHub") }
+        }
+    }
+}
+
+priv struct HeadMeta {
+    title: str
+    desc: str
+    canonical: str
+    site_name: str
+}
+
+priv fn make_head(meta: HeadMeta, assets: SiteAssets) -> web.Head {
+    let h = web.Head.new(meta.title)
+    h.description = meta.desc.clone()
+    h.canonical = meta.canonical.clone()
+    h.theme_color = "#09080b"
+    h.color_scheme = "dark light"
+    h.stylesheet(assets.css_url)
+    h.favicon_svg(assets.favicon_url)
+    h.og = web.OgMeta {
+        title: meta.title.clone(),
+        description: meta.desc.clone(),
+        kind: "website",
+        site_name: meta.site_name.clone(),
+        url: meta.canonical.clone(),
+    }
+    h.twitter = web.TwitterMeta {
+        card: "summary",
+        title: meta.title.clone(),
+        description: meta.desc.clone(),
+    }
+    h
+}
+
+/// Renders the main hub homepage for https://bloodstack.org (and www.bloodstack.org).
+pub fn hub_document(canonical: str, assets: SiteAssets) -> web.Document {
+    let tools = catalog.standalone_projects()
+    let v = web.View.new<web.NoMsg>()
+    draw_eco_bar("bloodstack", mut v)
+    draw_preview_banner(mut v)
+
+    v.main_el { v =>
+        v.class("page")
+
+        v.section { v =>
+            v.class("hero hero--wide")
+            v.span { v => v.class("eyebrow"); v.text("PURE BLOOD ${catalog.BLOOD_TOOLCHAIN} · ZERO UNSAFE · STATICALLY-LINKED AWS-LC") }
+            v.h1 { v => v.text("Standalone systems tools that snap together into an edge cloud.") }
+            v.p { v =>
+                v.class("hero__lead")
+                v.text("Bloodstack is a family of high-performance, MIT-licensed infrastructure tools written in Blood — an HTTP/2 reverse proxy, sub-millisecond hardware microVM runtime, Valkey-compatible KV store, 4+2 Reed-Solomon object store, serverless SQLite engine, VSR consensus core, and HTTP/2 load generator. Every tool runs great standalone, and Bloodmist fuses them into one Cloudflare-in-a-box platform.")
+            }
+            v.div { v =>
+                v.class("cta-row")
+                v.a(catalog.DEMO_URL) { v =>
+                    v.class("btn btn--primary")
+                    v.text("Launch Live Demo (demo.bloodstack.org)")
+                }
+                v.a("https://bloodmist.${catalog.HUB_DOMAIN}") { v =>
+                    v.class("btn")
+                    v.text("Explore Bloodmist")
+                }
+                v.a(catalog.STACK_REPO_URL) { v =>
+                    v.class("btn btn--ghost")
+                    v.target_blank()
+                    v.text("GitHub")
+                }
+            }
+        }
+
+        v.div { v =>
+            v.class("stats")
+            v.div { v =>
+                v.class("stat")
+                v.span { v => v.class("stat__val"); v.text("8 Tools") }
+                v.span { v => v.class("stat__lbl"); v.text("Standalone binaries, shared conventions") }
+            }
+            v.div { v =>
+                v.class("stat")
+                v.span { v => v.class("stat__val"); v.text("0 Unsafe") }
+                v.span { v => v.class("stat__lbl"); v.text("Zero unsafe Blood · 0 lint findings") }
+            }
+            v.div { v =>
+                v.class("stat")
+                v.span { v => v.class("stat__val"); v.text("HTTP/2 + AWS-LC") }
+                v.span { v => v.class("stat__lbl"); v.text("TLS 1.3 & Ed25519 Peer mTLS, 0 dynamic libssl") }
+            }
+            v.div { v =>
+                v.class("stat")
+                v.span { v => v.class("stat__val"); v.text("Early Preview") }
+                v.span { v => v.class("stat__lbl"); v.text("Blood ${catalog.BLOOD_TOOLCHAIN} · MIT licensed · open source") }
+            }
+        }
+
+        // Standalone Tools Grid
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("section__head")
+                v.span { v => v.class("section__kicker"); v.text("STANDALONE BUILDING BLOCKS") }
+                v.h2 { v => v.text("Pick one binary — or run the whole stack") }
+                v.p { v =>
+                    v.class("section__sub")
+                    v.text("Each project ships as an independent, self-contained native binary with its own CLI, live terminal TUI, OpenTelemetry tracing, and conformance/benchmark suites.")
+                }
+            }
+            v.div { v =>
+                v.class("grid")
+                for i in 0u64..tools.len() {
+                    let p = tools[i]
+                    v.article { v =>
+                        v.class("card card--link")
+                        v.div { v =>
+                            v.class("card__top")
+                            v.span { v => v.class("card__tag"); v.text(p.layer) }
+                            v.span { v => v.class("card__ver"); v.text(p.version) }
+                        }
+                        v.h3 { v =>
+                            v.class("card__title")
+                            v.a(p.site_url()) { v => v.text(p.name) }
+                        }
+                        v.p { v => v.class("card__desc"); v.text(p.summary) }
+                        v.div { v => v.class("card__metric"); v.text(p.highlight_metric) }
+                        v.div { v =>
+                            v.class("card__links")
+                            v.a(p.site_url()) { v => v.text("${p.hostname()} ->") }
+                            v.a(p.github_url) { v => v.target_blank(); v.text("GitHub") }
+                        }
+                    }
+                }
+            }
+        }
+
+        // How Bloodmist brings them together
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("panel panel--accent")
+                v.span { v => v.class("section__kicker"); v.text("PUTTING IT ALL TOGETHER") }
+                v.h2 { v => v.text("How Bloodmist unites the stack") }
+                v.p { v =>
+                    v.text("Because every Bloodstack component separates its pure core packages from its standalone server CLI, ")
+                    v.a("https://bloodmist.${catalog.HUB_DOMAIN}") { v => v.text("bloodmist") }
+                    v.text(" can compose the exact same Blood code in two directions:")
+                }
+                v.div { v =>
+                    v.class("grid--2")
+                    v.div { v =>
+                        v.class("card")
+                        v.span { v => v.class("card__tag"); v.text("SCALE DOWN · 1 BINARY · 0 SOCKETS") }
+                        v.h3 { v => v.class("card__title"); v.text("Direct Blood-to-Blood Mode") }
+                        v.p { v =>
+                            v.class("card__desc")
+                            v.text("Links bloodbal/h1, petard DirectRuntime, bloodkey/store, b4/engine, and bloodrow/rowstore into one executable with direct function calls, Durable Objects, WebSockets/SSE, and zero inter-tier sockets.")
+                        }
+                    }
+                    v.div { v =>
+                        v.class("card")
+                        v.span { v => v.class("card__tag"); v.text("SCALE UP · 14 PROCESSES · ED25519 mTLS") }
+                        v.h3 { v => v.class("card__title"); v.text("Distributed Multi-Node Cluster") }
+                        v.p { v =>
+                            v.class("card__desc")
+                            v.text("Splits every layer into independently scalable daemons — 3x bloodpact quorum, 6x b4 4+2 RS nodes, 2x bloodrow SQLite nodes, bloodkey, petard pools, Durable Objects sidecar, and bloodbal edge proxy — fitting inside a 2 GB KVM VPS.")
+                        }
+                    }
+                }
+                v.figure { v =>
+                    v.class("media-frame")
+                    v.img(assets.arch_svg_url, "Bloodmist Single-Binary Direct vs Distributed Multi-Node Cluster Architecture") { _ => () }
+                    v.figcaption { v =>
+                        v.text("Same Blood code across both modes — ")
+                        v.a("https://bloodmist.${catalog.HUB_DOMAIN}") { v => v.text("read the Bloodmist overview") }
+                        v.text(" or ")
+                        v.a(catalog.DEMO_URL) { v => v.text("interact with the live cluster at demo.bloodstack.org") }
+                        v.text(".")
+                    }
+                }
+            }
+        }
+
+        // Shared engineering traits + honest early-preview note
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("section__head")
+                v.span { v => v.class("section__kicker"); v.text("SHARED ENGINEERING DNA") }
+                v.h2 { v => v.text("Consistent defaults across every repo") }
+                v.p { v =>
+                    v.class("section__sub")
+                    v.text("Every Bloodstack project shares the same toolchain, security posture, observability, and testing discipline — while staying candid about where it is today.")
+                }
+            }
+            v.ul { v =>
+                v.class("feat-list")
+                v.li { v =>
+                    v.strong { v => v.text("High Performance by Design") }
+                    v.span { v => v.text("Non-blocking std.sys.Poll reactors, zero-alloc hot paths, ~9 us dirty-page microVM restores, 6.17M Valkey ops/s, and 10.6 GB/s sendfile reproxy.") }
+                }
+                v.li { v =>
+                    v.strong { v => v.text("Statically-Linked AWS-LC & HTTP/2") }
+                    v.span { v => v.text("Audited AWS-LC TLS 1.3, SigV4 HMAC-SHA256, and Ed25519 Peer mTLS compiled statically (zero dynamic libssl/libcrypto) alongside multiplexed h2/h2c.") }
+                }
+                v.li { v =>
+                    v.strong { v => v.text("Capability-Contained & Zero Unsafe Blood") }
+                    v.span { v => v.text("Pure sans-I/O protocol packages (caps: []), zero unsafe Blood code, 0 lint findings, and live CVE, Jepsen, boto3, valkey-py, and red-team suites in CI.") }
+                }
+                v.li { v =>
+                    v.strong { v => v.text("Early Preview (Pre-1.0)") }
+                    v.span { v => v.text("Blood itself is at ${catalog.BLOOD_TOOLCHAIN} and these projects are actively evolving. Great for experimentation, benchmarks, and self-hosted labs — expect API changes before 1.0.") }
+                }
+            }
+        }
+
+        draw_footer(mut v)
+    }
+
+    let h = make_head(HeadMeta {
+        title: "Bloodstack — Standalone High-Performance Edge Tools in Pure Blood",
+        desc: "A suite of standalone, high-performance systems tools in pure Blood 0.0.28 (bloodbal, petard, bloodkey, b4, bloodrow, bloodpact, bloodwrk) united by Bloodmist. Early preview, MIT licensed.",
+        canonical: canonical.clone(),
+        site_name: "Bloodstack",
+    }, assets)
+    web.Document.from_view(move h, v)
+}
+
+/// Renders an individual project marketing page for https://<project>.bloodstack.org.
+pub fn project_document(p: catalog.Project, canonical: str, assets: SiteAssets) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    draw_eco_bar(p.slug, mut v)
+    draw_preview_banner(mut v)
+
+    v.main_el { v =>
+        v.class("page")
+
+        v.section { v =>
+            v.class("hero")
+            v.span { v => v.class("eyebrow"); v.text("${p.layer} · ${p.version} · BLOOD ${catalog.BLOOD_TOOLCHAIN}") }
+            v.h1 { v => v.text(p.headline) }
+            v.p { v => v.class("hero__lead"); v.text(p.summary) }
+            v.div { v =>
+                v.class("cta-row")
+                v.a(p.github_url) { v =>
+                    v.class("btn btn--primary")
+                    v.target_blank()
+                    v.text("View ${p.name} on GitHub")
+                }
+                v.a(catalog.DEMO_URL) { v =>
+                    v.class("btn")
+                    v.text("Try Live in demo.bloodstack.org")
+                }
+                v.a(catalog.HUB_URL) { v =>
+                    v.class("btn btn--ghost")
+                    v.text("All Bloodstack Tools")
+                }
+            }
+        }
+
+        // Stat strip
+        v.div { v =>
+            v.class("stats")
+            for i in 0u64..p.stats.len() {
+                let st = p.stats[i]
+                v.div { v =>
+                    v.class("stat")
+                    v.span { v => v.class("stat__val"); v.text(st.value) }
+                    v.span { v => v.class("stat__lbl"); v.text(st.label) }
+                }
+            }
+        }
+
+        // Optional rich project visuals
+        if p.slug == "bloodmist" {
+            v.section { v =>
+                v.class("section")
+                v.figure { v =>
+                    v.class("media-frame")
+                    v.img(assets.screenshot_url, "Bloodmist Live Edge Console powered by blood-web wasm32") { _ => () }
+                    v.figcaption { v =>
+                        v.text("Live blood-web Edge Console with Shared Durable Object counter and 0-cap Lua microVM playground — ")
+                        v.a(catalog.DEMO_URL) { v => v.text("try it live at demo.bloodstack.org") }
+                    }
+                }
+                v.figure { v =>
+                    v.class("media-frame")
+                    v.img(assets.arch_svg_url, "Bloodmist Single-Binary Direct vs Distributed Multi-Node Cluster Architecture") { _ => () }
+                    v.figcaption { v => v.text("Single-binary Direct Blood-to-Blood Mode (0 sockets) vs 14-process Ed25519 Peer mTLS Distributed Cluster.") }
+                }
+            }
+        } else if p.slug == "bloodwrk" {
+            v.section { v =>
+                v.class("section")
+                v.figure { v =>
+                    v.class("media-frame")
+                    v.img(assets.wrk_demo_url, "bloodwrk live TUI dashboard and HDR latency histogram report") { _ => () }
+                    v.figcaption { v => v.text("Interactive pkg/tui live dashboard and fixed-memory HDR latency distribution.") }
+                }
+            }
+        }
+
+        // Key capabilities
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("section__head")
+                v.span { v => v.class("section__kicker"); v.text("CAPABILITIES") }
+                v.h2 { v => v.text("What ${p.name} ships today") }
+                v.p { v => v.class("section__sub"); v.text(p.tagline) }
+            }
+            v.ul { v =>
+                v.class("feat-list")
+                for i in 0u64..p.features.len() {
+                    let f = p.features[i]
+                    v.li { v =>
+                        v.strong { v => v.text(f.title) }
+                        v.span { v => v.text(f.detail) }
+                    }
+                }
+            }
+        }
+
+        // Measured numbers / benchmarks
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("section__head")
+                v.span { v => v.class("section__kicker"); v.text("BENCHMARKS & VERIFICATION") }
+                v.h2 { v => v.text(p.bench_title) }
+            }
+            v.div { v =>
+                v.class("table-wrap")
+                v.table { v =>
+                    v.thead { v =>
+                        v.tr { v =>
+                            v.th { v => v.text("Workload / Area") }
+                            v.th { v => v.text("Measured Result") }
+                            v.th { v => v.text("Notes") }
+                        }
+                    }
+                    v.tbody { v =>
+                        for i in 0u64..p.benchmarks.len() {
+                            let row = p.benchmarks[i]
+                            v.tr { v =>
+                                v.td { v => v.code { v => v.text(row.workload) } }
+                                v.td { v => v.strong { v => v.text(row.result) } }
+                                v.td { v => v.text(row.note) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Quickstart
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("section__head")
+                v.span { v => v.class("section__kicker"); v.text("QUICKSTART") }
+                v.h2 { v => v.text("Run ${p.name} in seconds") }
+            }
+            v.pre { v =>
+                v.class("code-block")
+                v.code { v => v.text(p.quickstart) }
+            }
+        }
+
+        // How it fits into Bloodmist
+        v.section { v =>
+            v.class("section")
+            v.div { v =>
+                v.class("panel panel--accent")
+                v.span { v => v.class("section__kicker"); v.text("INSIDE BLOODMIST") }
+                v.h3 { v => v.text("How ${p.name} fits into the Bloodstack edge platform") }
+                v.p { v => v.text(p.bloodmist_role) }
+                v.div { v =>
+                    v.class("cta-row")
+                    v.a("https://bloodmist.${catalog.HUB_DOMAIN}") { v =>
+                        v.class("btn")
+                        v.text("Explore bloodmist.bloodstack.org ->")
+                    }
+                    v.a(catalog.DEMO_URL) { v =>
+                        v.class("btn btn--ghost")
+                        v.text("See it live at demo.bloodstack.org")
+                    }
+                }
+            }
+        }
+
+        draw_eco_directory(p.slug, mut v)
+        draw_footer(mut v)
+    }
+
+    let h = make_head(HeadMeta {
+        title: "${p.name} — ${p.short_role} | Bloodstack",
+        desc: p.summary.clone(),
+        canonical: canonical.clone(),
+        site_name: "${p.name} · Bloodstack",
+    }, assets)
+    web.Document.from_view(move h, v)
+}
+
+/// Renders a custom 404 page for any Bloodstack site.
+pub fn not_found_document(site_label: str, active_slug: str, assets: SiteAssets) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    draw_eco_bar(active_slug, mut v)
+    v.main_el { v =>
+        v.class("page")
+        v.section { v =>
+            v.class("hero")
+            v.span { v => v.class("eyebrow"); v.text("404 · NOT FOUND") }
+            v.h1 { v => v.text("Nothing at this route.") }
+            v.p { v =>
+                v.class("hero__lead")
+                v.text("No page matched this URL on ${site_label}. Jump back home or explore another project in the Bloodstack ecosystem.")
+            }
+            v.div { v =>
+                v.class("cta-row")
+                v.a("/") { v => v.class("btn btn--primary"); v.text("Back to ${site_label}") }
+                v.a(catalog.HUB_URL) { v => v.class("btn"); v.text("bloodstack.org") }
+            }
+        }
+        draw_eco_directory(active_slug, mut v)
+        draw_footer(mut v)
+    }
+
+    let h = make_head(HeadMeta {
+        title: "404 — ${site_label}",
+        desc: "Page not found.",
+        canonical: "",
+        site_name: site_label.clone(),
+    }, assets)
+    h.robots = "noindex"
+    let d = web.Document.from_view(move h, v)
+    d.in_sitemap = false
+    d
+}

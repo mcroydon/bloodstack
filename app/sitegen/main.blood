@@ -1,0 +1,100 @@
+/// Generates all 9 static `blood-web` Tier-0 (0 B JS, 0 B WASM) marketing sites into `dist/<site>/`:
+///   - `dist/bloodstack/`  -> https://bloodstack.org (and www.bloodstack.org)
+///   - `dist/<project>/`   -> https://<project>.bloodstack.org (8 projects)
+namespace sitegen
+
+priv fn build_hub(out_root: str) -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let out_dir = "${out_root}/bloodstack"
+    let site = web_build.Site.new(out_dir)
+    site.origin = catalog.HUB_URL
+    let css_url = site.add_asset("styles.css", "assets/styles.css")?
+    let favicon_url = site.add_asset("favicon.svg", "assets/favicon.svg")?
+    let arch_url = site.add_asset("bloodmist-architecture.svg", "assets/bloodmist-architecture.svg")?
+
+    let assets = layout.SiteAssets {
+        css_url: css_url.clone(),
+        favicon_url: favicon_url.clone(),
+        arch_svg_url: arch_url.clone(),
+        screenshot_url: "",
+        wrk_demo_url: "",
+    }
+
+    site.add_page("/", layout.hub_document(site.canonical("/"), assets))
+    site.add_page("/404.html", layout.not_found_document("bloodstack.org", "bloodstack", layout.SiteAssets {
+        css_url: css_url.clone(),
+        favicon_url: favicon_url.clone(),
+        arch_svg_url: arch_url.clone(),
+        screenshot_url: "",
+        wrk_demo_url: "",
+    }))
+    site.add_raw("llms.txt", "# Bloodstack\n\nStandalone high-performance edge infrastructure tools in pure Blood ${catalog.BLOOD_TOOLCHAIN}, united by Bloodmist.\nLive demo: ${catalog.DEMO_URL}\nHub: ${catalog.HUB_URL}\n")
+
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+}
+
+priv fn build_project(out_root: str, p: catalog.Project) -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let out_dir = "${out_root}/${p.slug}"
+    let site = web_build.Site.new(out_dir)
+    site.origin = p.site_url()
+    let css_url = site.add_asset("styles.css", "assets/styles.css")?
+    let favicon_url = site.add_asset("favicon.svg", "assets/favicon.svg")?
+
+    let arch_url = if p.slug == "bloodmist" {
+        site.add_asset("bloodmist-architecture.svg", "assets/bloodmist-architecture.svg")?
+    } else {
+        ""
+    }
+    let shot_url = if p.slug == "bloodmist" {
+        site.add_asset("bloodmist-screenshot.png", "assets/bloodmist-screenshot.png")?
+    } else {
+        ""
+    }
+    let wrk_url = if p.slug == "bloodwrk" {
+        site.add_asset("bloodwrk-demo.svg", "assets/bloodwrk-demo.svg")?
+    } else {
+        ""
+    }
+
+    site.add_page("/", layout.project_document(p, site.canonical("/"), layout.SiteAssets {
+        css_url: css_url.clone(),
+        favicon_url: favicon_url.clone(),
+        arch_svg_url: arch_url.clone(),
+        screenshot_url: shot_url.clone(),
+        wrk_demo_url: wrk_url.clone(),
+    }))
+    site.add_page("/404.html", layout.not_found_document(p.hostname(), p.slug, layout.SiteAssets {
+        css_url: css_url.clone(),
+        favicon_url: favicon_url.clone(),
+        arch_svg_url: arch_url.clone(),
+        screenshot_url: shot_url.clone(),
+        wrk_demo_url: wrk_url.clone(),
+    }))
+    site.add_raw("llms.txt", "# ${p.name} (${p.version})\n\n${p.summary}\nSite: ${p.site_url()}\nGitHub: ${p.github_url}\nHub: ${catalog.HUB_URL}\nLive Demo: ${catalog.DEMO_URL}\n")
+
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+}
+
+priv fn run_all() -> bool needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let out_root = if args.len() > 0u64 { args[0u64].clone() } else { "dist" }
+    build_hub(out_root)?
+    let projects = catalog.all_projects()
+    for i in 0u64..projects.len() {
+        build_project(out_root, projects[i])?
+    }
+    true
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let ok = try { run_all()? } catch {
+            e => {
+                std.sys.Stdio.eprintln("bloodstack sitegen failed: $e")
+                false
+            }
+        }
+        if ok { 0u8 } else { 1u8 }
+    }
+}

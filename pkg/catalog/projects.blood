@@ -1,0 +1,396 @@
+/// Structured catalog of every project in the Bloodstack ecosystem (`caps: []`).
+/// Powers https://bloodstack.org and every https://<project>.bloodstack.org static site.
+namespace catalog
+
+pub const BLOOD_TOOLCHAIN: str = "0.0.28"
+pub const HUB_DOMAIN: str = "bloodstack.org"
+pub const HUB_URL: str = "https://bloodstack.org"
+pub const DEMO_URL: str = "https://demo.bloodstack.org"
+pub const GITHUB_ORG_URL: str = "https://github.com/mcroydon"
+pub const STACK_REPO_URL: str = "https://github.com/mcroydon/bloodstack"
+pub const BLOOD_LANG_URL: str = "https://github.com/anomalyco/blood"
+pub const BLOOD_WEB_URL: str = "https://github.com/anomalyco/blood-web"
+
+pub struct Stat {
+    pub value: str
+    pub label: str
+}
+
+pub struct Feature {
+    pub title: str
+    pub detail: str
+}
+
+pub struct BenchRow {
+    pub workload: str
+    pub result: str
+    pub note: str
+}
+
+pub struct Project {
+    pub slug: str
+    pub name: str
+    pub version: str
+    pub layer: str
+    pub short_role: str
+    pub headline: str
+    pub tagline: str
+    pub summary: str
+    pub highlight_metric: str
+    pub github_url: str
+    pub bloodmist_role: str
+    pub quickstart: str
+    pub stats: Vec<Stat>
+    pub features: Vec<Feature>
+    pub bench_title: str
+    pub benchmarks: Vec<BenchRow>
+}
+
+pub fn Project.site_url(p: Project) -> str {
+    "https://${p.slug}.${HUB_DOMAIN}"
+}
+
+pub fn Project.hostname(p: Project) -> str {
+    "${p.slug}.${HUB_DOMAIN}"
+}
+
+priv fn proj_bloodmist() -> Project {
+    Project {
+        slug: "bloodmist",
+        name: "bloodmist",
+        version: "v0.5.17",
+        layer: "FULL EDGE PLATFORM",
+        short_role: "Cloudflare-in-a-box edge host",
+        headline: "Every Bloodstack tool, fused into one edge platform.",
+        tagline: "Scale down to one zero-socket binary or scale up to a 14-process Ed25519 Peer mTLS cluster.",
+        summary: "Bloodmist unites bloodbal, petard, bloodkey, b4, bloodrow, bloodpact, and blood-web into a self-hosted Cloudflare Workers-style edge platform. Run everything in a single direct-call binary with zero sockets between layers, or split each tier into independently scalable HA daemons that fit comfortably on a $6–$10/mo 2 GB KVM VPS.",
+        highlight_metric: "0 inter-tier sockets (direct) · 14-proc Ed25519 mTLS cluster",
+        github_url: "https://github.com/mcroydon/bloodmist",
+        bloodmist_role: "Bloodmist is the umbrella platform that embeds bloodbal, petard, bloodkey, b4, and bloodrow in-process for single-binary Direct Mode, and orchestrates all six daemons plus bloodpact consensus in Distributed Cluster Mode — with 100% URL and Edge Console parity between both modes.",
+        quickstart: "# Build single binary + blood-web workers + wasm32 console\n./scripts/build.sh\n\n# Mode 1: Direct single binary (zero inter-tier sockets)\n./target/bloodmist --config config/workers.toml --port 8080 --d1-compat\n\n# Mode 2: Full 14-process Ed25519 Peer mTLS cluster (prebuilt binaries)\n./deploy/cluster-up.sh --download-releases --demo-mode --smoke",
+        stats: [
+            Stat { value: "0 Sockets", label: "Between tiers in Direct Mode" },
+            Stat { value: "14 Procs", label: "Full Peer mTLS HA cluster" },
+            Stat { value: "~150 MB", label: "Idle cluster RAM footprint" },
+            Stat { value: "0 B JS", label: "User-written JavaScript" },
+        ],
+        features: [
+            Feature { title: "Scale-Down Single Binary", detail: "Embeds HTTP/2 + AWS-LC TLS 1.3 ingress, Petard microVMs, Valkey KV, b4 R2/S3, and bloodrow SQLite 3 in one native executable." },
+            Feature { title: "Scale-Up 14-Process HA Cluster", detail: "Splits into 3x bloodpact + 6x b4 RS + b4 gw + 2x bloodrow + bloodkey + petard + Durable Objects sidecar + bloodbal over Ed25519 Peer mTLS 1.3." },
+            Feature { title: "Durable Objects, WebSockets & SSE", detail: "Named single-writer SQLite actors (/do/<class>/<id>), pure-Blood RFC 6455 ws:// & wss:// rooms, and live Server-Sent Events streams." },
+            Feature { title: "0-Cap Hardware MicroVM Playground", detail: "Interactive blood-web wasm32 console executing live Lua inside a zero-capability Petard HVF/KVM microVM with 50 ms watchdog & 500K step gas." },
+            Feature { title: "Triggers, Dev Watch & Rate Limits", detail: "BLAKE3 hot-reload (bloodmist dev), zero-curl CLI deploy, cron & bloodkey Stream Queue triggers, and atomic edge rate limiting." },
+            Feature { title: "Hardened 2 GB KVM Blueprint", detail: "Zero-egress systemd eBPF lockdown, read-only public D1 replica (--demo-mode), and prebuilt bloodmist-web-bundle.tar.gz for zero-compiler VPS deploys." },
+        ],
+        bench_title: "Platform Footprint & Deployment Modes",
+        benchmarks: [
+            BenchRow { workload: "Direct Mode (--workers N)", result: "0 inter-tier sockets", note: "Linux KVM N-VM pool or macOS HVF lock-free mmap SHM IPC" },
+            BenchRow { workload: "Distributed Cluster (14 procs)", result: "~150–300 MB idle RAM", note: "Runs on a 2 vCPU / 2 GB RAM KVM VPS (PETARD_WORKERS=2)" },
+            BenchRow { workload: "Web Bundle (blood-web)", result: "300 KB compressed", note: "Prebuilt dist/ + 4 wasm workers; 0 B user JS" },
+            BenchRow { workload: "End-to-End Verification", result: "22 cluster smoke checks", note: "H2, AWS-LC TLS 1.3, 4+2 RS scrub, D1 readonly, DO, 0-cap Lua" },
+        ],
+    }
+}
+
+priv fn proj_bloodbal() -> Project {
+    Project {
+        slug: "bloodbal",
+        name: "bloodbal",
+        version: "v0.4.5",
+        layer: "EDGE PROXY",
+        short_role: "HTTP/1.1 & HTTP/2 reverse proxy",
+        headline: "Strict, CVE-hardened HTTP/2 & HTTP/1.1 edge proxy.",
+        tagline: "Zero-allocation RFC 9112/9110 framing, multiplexed HTTP/2, statically-linked AWS-LC TLS 1.3, and Perlbal reproxy.",
+        summary: "bloodbal is a strict reverse proxy and load balancer in the spirit of Perlbal and Nginx. Its sans-I/O HTTP/1.1 parser and routing engine carry zero capabilities and zero FFI, paired with a decoupled multiplexed HTTP/2 reactor (h2 ALPN & h2c), CVE-2023-44487 rapid-reset defense, O(1) rate limiting, and 10.6 GB/s sendfile reproxy.",
+        highlight_metric: "119.7k req/s proxy · 10.6 GB/s X-Reproxy-File · 26 CVE probes",
+        github_url: "https://github.com/mcroydon/bloodbal",
+        bloodmist_role: "In Bloodmist Direct Mode, bloodbal's caps: [] pkg/h1 parser drives the single-binary ingress reactor directly. In Distributed Mode, standalone bloodbal terminates external HTTP/2 + AWS-LC TLS 1.3, enforces rate limits and demo guardrails, and routes paths across petard, b4, bloodrow, bloodpact, and Durable Objects.",
+        quickstart: "# Build standalone proxy binary\nblood build bloodbal.main --opt 3 --lto thin -o target/bloodbal\n\n# Zero-config HTTP/1.1 + h2c proxy with rate limiting & live admin\n./target/bloodbal --listen 127.0.0.1:8080 --upstream 127.0.0.1:3000 \\\n  --admin 127.0.0.1:9090 --workers 4 --rate-limit-rps 200\n\n# Or terminate AWS-LC TLS 1.3 + HTTP/2 (h2 ALPN) & open live TUI\n./target/bloodbal --listen 127.0.0.1:8443 --upstream 127.0.0.1:3000 \\\n  --tls-cert cert.pem --tls-key key.pem\n./target/bloodbal --top --admin 127.0.0.1:9090",
+        stats: [
+            Stat { value: "119.7k/s", label: "Live keep-alive proxy RPS" },
+            Stat { value: "10.6 GB/s", label: "X-Reproxy-File sendfile" },
+            Stat { value: "357 ns", label: "Zero-alloc H1 head parse" },
+            Stat { value: "26 CVEs", label: "Live wire-probe matrix" },
+        ],
+        features: [
+            Feature { title: "RFC 9112/9110 Smuggling Defense", detail: "Strict sans-I/O parser (caps: []) rejecting CL.TE, TE.CL, obs-fold, bare CR/LF, and authority mismatches; verified by 44 RFC + 26 live CVE wire probes." },
+            Feature { title: "Multiplexed HTTP/2 (h2 & h2c)", detail: "Decoupled ConnSlot/H2Exchange architecture supporting ALPN h2 over TLS 1.3, h2c prior knowledge, streaming flow control, and CVE-2023-44487 rapid-reset protection." },
+            Feature { title: "Statically-Linked AWS-LC TLS 1.3", detail: "Non-blocking TLS 1.3 termination with live SIGHUP/POST /reload cert swapping, trusted_proxies X-Forwarded-Proto, and zero dynamic libssl links." },
+            Feature { title: "Perlbal Reproxy & Upload Spooling", detail: "X-Reproxy-File (zero-copy sendfile + encrypted TLS 200/206), SSRF-hardened X-Reproxy-URL, blind 101 Upgrade splice, and slow-client disk spooling." },
+            Feature { title: "O(1) Rate Limiting & OpenTelemetry", detail: "Zero-allocation token-bucket edge rate limiting (429 + Retry-After), W3C traceparent propagation, OTLP/HTTP JSON export, and Prometheus /metrics." },
+            Feature { title: "Live Admin & pkg/tui --top", detail: "Loopback/Unix admin API for zero-drop backend drain, live weight tuning, SIGHUP reload, and an interactive terminal dashboard." },
+        ],
+        bench_title: "Measured Performance (Apple M2, --opt 3 --lto thin)",
+        benchmarks: [
+            BenchRow { workload: "h1.parse_request_head_into (8 headers)", result: "357.5 ns/iter (~2.80M/s)", note: "Zero allocations, 1.6 MiB RSS" },
+            BenchRow { workload: "proxy.router_resolve_ref", result: "42.14 ns/iter (~23.7M/s)", note: "Zero allocations, 1.9 MiB RSS" },
+            BenchRow { workload: "Live keep-alive proxy (1w, 32 clients)", result: "117.8k–119.7k req/s", note: "256 us P50 / 428 us P99, 99.99% IdlePool hit" },
+            BenchRow { workload: "Perlbal X-Reproxy-File sendfile (4 MiB)", result: "10,577 MB/s (~10.6 GB/s)", note: "1.45 ms P50 / 2.4 ms P99" },
+        ],
+    }
+}
+
+priv fn proj_petard() -> Project {
+    Project {
+        slug: "petard",
+        name: "petard",
+        version: "v0.3.12",
+        layer: "MICROVM COMPUTE",
+        short_role: "Sub-ms HVF/KVM nano-VMM",
+        headline: "Sub-millisecond, OS-less hardware microVMs.",
+        tagline: "Hardware-enforced Apple HVF & Linux KVM isolation with ~9 us dirty-page snapshot restores and a 7-hypercall TCB.",
+        summary: "Inspired by Microsoft Hyperlight, Petard skips the guest Linux kernel, rootfs, and emulated PCI/virtio devices completely. It executes freestanding native C/ELF64/Mach-O, WebAssembly 1.0, WASI Preview 1, and Lua directly inside hardware-virtualized guest memory with strict W^X, unmapped guard pages, and default-deny capabilities.",
+        highlight_metric: "~9 us dirty-page restore · 92 us cold boot · 7 hypercalls",
+        github_url: "https://github.com/mcroydon/petard",
+        bloodmist_role: "Petard is the hardware isolation engine behind every Bloodmist worker — executing blood-web SSR (edge_router.wasm), Blood-to-Wasm APIs, WASI Preview 1 modules, Lua microservices with KV/R2/SQL hypercalls, native C guests, and the zero-capability public Lua Playground.",
+        quickstart: "# Build Petard CLI & freestanding guest runtimes\nblood build petard_cli.main -o target/petard\n./scripts/build_guests.sh\n\n# Run untrusted Lua or WASI/Wasm inside a hardware microVM\n./target/petard lua -e 'print(json.encode({ok = true, ans = 6 * 7}))'\n./target/petard wasm my_worker.wasm\n\n# Start multi-worker daemon with KV, R2 & SQL backends\n./target/petard daemon --config examples/workers/workers.toml --workers 4 \\\n  --kv-backend bloodkey://127.0.0.1:6379 --r2-backend http://127.0.0.1:9000",
+        stats: [
+            Stat { value: "~9 us", label: "Dirty-page snapshot restore" },
+            Stat { value: "92 us", label: "Cold microVM boot P50" },
+            Stat { value: "7 Calls", label: "Minimal hypercall TCB" },
+            Stat { value: "0 OS", label: "No guest Linux kernel" },
+        ],
+        features: [
+            Feature { title: "Hardware W^X & Guard Pages", detail: "Stage-2 Apple Silicon Hypervisor.framework & Linux x86_64/ARM64 /dev/kvm isolation with 64 KB unmapped null, heap, and stack guard pages." },
+            Feature { title: "Dirty-Page Incremental Snapshots", detail: "KVM_GET_DIRTY_LOG and Apple HVF stage-2 write-protect dirty bitmaps reset only mutated pages between requests (~9 us P50)." },
+            Feature { title: "Polyglot Freestanding Runtimes", detail: "Run unmodified WASI Preview 1 (.wasm), Blood-to-Wasm, expanded Lua (tables, json, math, step-gas DoS budget), and freestanding native C." },
+            Feature { title: "Multi-Core Pools & Lock-Free SHM", detail: "In-process N-VM hardware pool on Linux /dev/kvm (DirectRuntime.load_pool) and lock-free C11 atomic mmap SHM IPC on macOS HVF." },
+            Feature { title: "Capability-Gated Storage & Egress", detail: "Default-deny per-app policies for KV, R2/S3, SQLite, and SSRF/IMDS-blocked HTTP egress with host-side secret injection." },
+            Feature { title: "Red-Team Audited Boundary", detail: "Hardened against SHM TOCTOU, GPA overflows, Wasm/Lua memory escapes, and infinite loops (off-stack Wasm frames, 11-probe red-team suite)." },
+        ],
+        bench_title: "Measured Hardware MicroVM Performance (Apple Silicon HVF)",
+        benchmarks: [
+            BenchRow { workload: "echo_upper.bin (native ARM64)", result: "92 us cold / 30.6 us warm", note: "31,619 warm runs/sec on 1 core" },
+            BenchRow { workload: "hello.bin (native ARM64)", result: "122 us cold / 23.5 us warm", note: "41,384 warm runs/sec on 1 core" },
+            BenchRow { workload: "Dirty-page incremental reset", result: "~9 us P50", note: "KVM_GET_DIRTY_LOG / HVF write-protect bitmap" },
+            BenchRow { workload: "lua_guest.bin (Lua loop + print)", result: "166 us cold / 66.4 us warm", note: "14,821 warm runs/sec on 1 core" },
+        ],
+    }
+}
+
+priv fn proj_bloodkey() -> Project {
+    Project {
+        slug: "bloodkey",
+        name: "bloodkey",
+        version: "v0.9.4",
+        layer: "KV & STREAMS",
+        short_role: "Valkey 8.1-compatible data store",
+        headline: "100% Valkey 8.1 API parity — up to 3.6x faster.",
+        tagline: "243/243 Valkey commands, Sentinel HA, 16,384-slot Cluster, RDB/BKDB/AOF persistence, AWS-LC TLS 1.3, and embedded mode.",
+        summary: "bloodkey is a clean-room, MIT-licensed reimplementation of Valkey 8.1 in pure Blood with zero unsafe code. It speaks RESP2/RESP3/inline, interoperates live with upstream valkey-server replication, embeds directly into Bloodmist with zero network hops, and scales across multi-core sharded reactors and multi-node Sentinel/Cluster topologies.",
+        highlight_metric: "243/243 Valkey commands · 6.17M INCR/s · 11.9M cluster GET/s",
+        github_url: "https://github.com/mcroydon/bloodkey",
+        bloodmist_role: "bloodkey provides per-worker isolated KV (petard:<app>:), atomic edge rate limiting, BKDB disk persistence, and Stream Queue triggers — embedded as a direct in-process pkg/store call in single-binary Bloodmist or connected over RESP/TLS in Distributed Mode.",
+        quickstart: "# Build server & RESP2/RESP3 CLI\nblood build app/bloodkey --opt 3 --lto thin -o target/bloodkey\nblood build app/bloodkey-cli --opt 3 --lto thin -o target/bloodkey-cli\n\n# Start single-core or multi-core sharded server (+ AWS-LC TLS 1.3)\n./target/bloodkey --shards auto\n./target/bloodkey --port 0 --tls-port 6380 --tls-cert-file server.crt --tls-key-file server.key\n\n# Query, benchmark, or attach the live TUI dashboard\n./target/bloodkey-cli SET greeting \"hello bloodstack\" EX 60\n./target/bloodkey --tui --port 6379",
+        stats: [
+            Stat { value: "243 / 243", label: "Valkey 8.1 command parity" },
+            Stat { value: "6.17M/s", label: "Single-core pipelined INCR" },
+            Stat { value: "11.9M/s", label: "3-primary Cluster GET" },
+            Stat { value: "2.98M/s", label: "Verified TLS 1.3 SET" },
+        ],
+        features: [
+            Feature { title: "Complete 17/17 Command Groups", detail: "Strings (SET IFEQ, LCS), Hashes (per-field HEXPIRE), Lists, Sets, 32-level skip-list Sorted Sets, Bitmaps, HyperLogLog, Geo, Streams, Pub/Sub, Transactions, ACL v2, and Lua 5.1 Functions." },
+            Feature { title: "Sentinel HA & Valkey Cluster", detail: "Full 25-subcommand Sentinel auto-failover and 16,384-slot Cluster with async gossip and quorum slot takeover — verified with real valkey-py clients." },
+            Feature { title: "Live Valkey 8.1 Replication Interop", detail: "PSYNC partial resync, blocking WAIT, coordinated FAILOVER, TLS 1.3 replication, and bidirectional live sync with upstream valkey-server 8.1.0." },
+            Feature { title: "Dual Persistence: RDB, BKDB & AOF", detail: "Standard Valkey RDB v11/v12 (CRC64, LZF/Listpack/Quicklist2), fast native BKDB0001 with lossless hash-field TTLs, and crash-safe AOF + BGREWRITEAOF." },
+            Feature { title: "Single-Core & Multi-Core Sharded", detail: "Lock-free single-core default (--shards 1) plus 64-bucket lock-striped multi-core scaling (--shards auto), hitting 11.6M PING/s." },
+            Feature { title: "Hardened Protocol, AWS-LC TLS & OTEL", detail: "57 adversarial security probes, constant-time AUTH, HTTP-smuggling disconnect, statically-linked AWS-LC TLS 1.3, and OTLP/HTTP command tracing." },
+        ],
+        bench_title: "Head-to-Head vs Valkey 8.1.0 (Apple M2, valkey-benchmark, P=64)",
+        benchmarks: [
+            BenchRow { workload: "Single-core INCR (50c, P=64, 16B)", result: "6,173,234 ops/s (2.46x)", note: "vs 2,512,724 ops/s Valkey 8.1.0; 0.89 ms P99" },
+            BenchRow { workload: "Single-core SET (50c, P=64, 16B)", result: "6,024,482 ops/s (3.46x)", note: "vs 1,742,272 ops/s Valkey 8.1.0; 0.42 ms P99" },
+            BenchRow { workload: "Multi-core GET r=100k (--shards 4)", result: "6,253,663 ops/s (2.42x)", note: "vs 2,578,946 ops/s Valkey --io-threads 4" },
+            BenchRow { workload: "3-Primary Cluster GET / SET", result: "11.90M / 10.39M ops/s", note: "3 primaries x 16 conns, P=64, 16B" },
+        ],
+    }
+}
+
+priv fn proj_b4() -> Project {
+    Project {
+        slug: "b4",
+        name: "b4",
+        version: "v0.3.6",
+        layer: "S3 / R2 OBJECT STORE",
+        short_role: "4+2 RS S3/R2 object storage",
+        headline: "S3 & R2-compatible object storage with 4+2 erasure coding.",
+        tagline: "Scale down to an embedded library or single binary; scale up to 6+ storage daemons surviving any 2 node kills or bit-rot.",
+        summary: "b4 is a pure-Blood S3/B2/R2-compatible object store verified with boto3 and s3-tests. It pairs AWS-LC SigV4, HTTP/2, and Ed25519 Peer mTLS 1.3 with bounded 4 MiB Cauchy Reed-Solomon striping, continuous BLAKE3 bit-rot scrubbing, online node rebalancing, and bsqlite B-tree metadata indexing.",
+        highlight_metric: "4+2 Cauchy RS (1.5x overhead) · Survives 2 dead nodes · HTTP/2",
+        github_url: "https://github.com/mcroydon/b4",
+        bloodmist_role: "b4 supplies S3/R2 object storage (/r2/* and in-VM r2_get/put/del hostcalls) directly in-process inside single-binary Bloodmist, and runs as a 6-daemon 4+2 Reed-Solomon cluster + S3 gateway in Distributed Mode — also storing bloodrow's point-in-time SQLite snapshots.",
+        quickstart: "# Build single binary (gateway, storage daemon, CLI & TUI)\nblood build b4.main --opt 3 --lto thin -o target/b4\n\n# Scale down: standalone S3 server\n./target/b4 server --listen 127.0.0.1:9000 --data ./b4_data \\\n  --access-key b4admin --secret-key b4secret --meta-sqlite\n\n# Scale up: 6x storage daemons + 4+2 Cauchy RS gateway\nfor i in 1 2 3 4 5 6; do ./target/b4 node --listen 127.0.0.1:910$$i --data ./n$$i & done\n./target/b4 server --listen 127.0.0.1:9000 --data ./gw --rs 4+2 \\\n  --nodes 127.0.0.1:9101,127.0.0.1:9102,127.0.0.1:9103,127.0.0.1:9104,127.0.0.1:9105,127.0.0.1:9106",
+        stats: [
+            Stat { value: "4+2 RS", label: "Cauchy GF(2^8) erasure coding" },
+            Stat { value: "1.5x", label: "Storage overhead (survives 2)" },
+            Stat { value: "4 MiB", label: "Bounded stripe chunks" },
+            Stat { value: "AWS-LC", label: "SigV4, TLS 1.3 & Ed25519 mTLS" },
+        ],
+        features: [
+            Feature { title: "Real S3 / R2 SDK Compatibility", detail: "AWS4-HMAC-SHA256 (crypto.awslc), Presigned URLs, multipart uploads & composite ETags, versioning, CORS, lifecycle, tagging, and public buckets — verified with boto3 & 12-part s3-tests." },
+            Feature { title: "4 MiB Striped 4+2 Cauchy RS", detail: "Systematic GF(2^8) matrix (caps: []) with zero decode cost on healthy reads; tolerates any 2 dead or corrupted storage daemons at 1.5x overhead." },
+            Feature { title: "BLAKE3 Bit-Rot Scrubbing & Auto-Heal", detail: "Every shard is BLAKE3-128 verified on read and proactively scrubbed via POST /_b4/scrub, automatically reconstructing and healing corrupt shards on disk." },
+            Feature { title: "Elastic Online Node Rebalancing", detail: "Add or decommission storage daemons online with Rendezvous (HRW) shard placement and live background rebalancing." },
+            Feature { title: "bsqlite B-Tree Metadata Index", detail: "Optional --meta-sqlite B-tree index for scalable prefix/delimiter listing alongside durable BLAKE3-verified b4.meta and bloodpact cluster metadata." },
+            Feature { title: "HTTP/2, Built-In CLI & Live TUI", detail: "Multiplexed h2/h2c server, OpenTelemetry + /metrics, SigV4 CLI (b4 mb/ls/cp/rm/presign), and b4 --top cluster telemetry." },
+        ],
+        bench_title: "Durability & Architecture Guarantees",
+        benchmarks: [
+            BenchRow { workload: "Erasure Coding (pkg/rs)", result: "4+2 Systematic Cauchy", note: "0 decode cost on healthy reads; survives any 2 node failures" },
+            BenchRow { workload: "Integrity Verification", result: "Per-shard BLAKE3-128", note: "Inline read repair + proactive POST /_b4/scrub" },
+            BenchRow { workload: "Transport & Auth", result: "HTTP/2 + AWS-LC SigV4", note: "Ed25519 Peer mTLS 1.3 between gateways & storage nodes" },
+            BenchRow { workload: "Conformance", result: "boto3 + 12-part s3-tests", note: "Includes 6-node kill & disk bit-flip chaos probe" },
+        ],
+    }
+}
+
+priv fn proj_bloodrow() -> Project {
+    Project {
+        slug: "bloodrow",
+        name: "bloodrow",
+        version: "v0.3.7",
+        layer: "SERVERLESS SQL & D1",
+        short_role: "Pure-Blood SQLite 3 + D1 compat",
+        headline: "Serverless edge SQLite 3 with Cloudflare D1 compatibility.",
+        tagline: "Genuine .sqlite files on disk (bsqlite), HTTP/2, WAL-frame replication, b4 PITR snapshots, and --d1-compat.",
+        summary: "bloodrow is a pure-Blood serverless SQLite 3 database engine and distributed service built on Blood's first-party bsqlite engine — 100% interoperable with standard C sqlite3. Embed it with zero sockets inside Bloodmist, or scale across HRW-sharded nodes with bloodpact CAS fencing, read-your-writes bookmarks, and opt-in Cloudflare D1 v4 REST endpoints.",
+        highlight_metric: "11.4k SELECT/s · 72.6k batch rows/s · Cloudflare D1 v4 compat",
+        github_url: "https://github.com/mcroydon/bloodrow",
+        bloodmist_role: "bloodrow powers embedded /sql/* queries, in-VM sql_query hostcalls, Durable Objects actor storage, and opt-in Cloudflare D1 v4 APIs (--d1-compat). In Distributed Demo Mode, br0 handles internal primary writes while br1 serves public traffic as a --readonly replica.",
+        quickstart: "# Build standalone server, CLI & TUI\nblood build bloodrow.main --opt 3 --lto thin -o target/bloodrow\n\n# Standalone serverless SQLite with Cloudflare D1 v4 compat\n./target/bloodrow server --listen 127.0.0.1:8200 --data ./dbs \\\n  --d1-compat --token dev-secret\n\n# Create DB, migrate, query, and take BLAKE3-verified snapshots\nBLOODROW_TOKEN=dev-secret ./target/bloodrow db create app\nBLOODROW_TOKEN=dev-secret ./target/bloodrow query app \"SELECT 1 + 1 AS ans\"",
+        stats: [
+            Stat { value: "11.4k/s", label: "Point SELECT (0.08 ms P50)" },
+            Stat { value: "72.6k/s", label: "Atomic batch INSERT rows/s" },
+            Stat { value: "SQLite 3", label: "100% C sqlite3 file format" },
+            Stat { value: "D1 v4", label: "Opt-in Cloudflare REST compat" },
+        ],
+        features: [
+            Feature { title: "100% Genuine SQLite 3 (.sqlite)", detail: "Built on pure-Blood bsqlite (0 unsafe). Export any database via /v1/databases/:db/export and inspect directly with standard C sqlite3." },
+            Feature { title: "Cloudflare D1 v4 Compatibility", detail: "Enable --d1-compat for drop-in /client/v4/accounts/:acct/d1/database/:db/{query,raw} responses with bookmarks, meta, and parameterized binds." },
+            Feature { title: "HRW Sharding & --readonly Replicas", detail: "Deterministic per-DB primary routing with transparent write forwarding over AWS-LC Ed25519 Peer mTLS, plus isolated --readonly edge replicas." },
+            Feature { title: "WAL-Frame Replication & CAS Fencing", detail: "BLRF WAL-frame replication (--wal-frames), session bookmarks for read-your-writes catch-up, and bloodpact Multi-VSR CAS fencing with automatic compaction." },
+            Feature { title: "b4 PITR Snapshots & Fast Hydration", detail: "BLAKE3-verified .sqlite snapshots uploaded via AWS-LC SigV4 to b4 (4+2 RS) for point-in-time recovery and instant cold replica hydration." },
+            Feature { title: "Statement LRU Cache & Tenant Quotas", detail: "Per-handle prepared-statement LRU cache, --max-db-bytes (413 quota guard), --query-timeout-ms, ATTACH/LOAD_EXTENSION blocking, HTTP/2, and OTEL." },
+        ],
+        bench_title: "Measured Performance (Apple Silicon, HTTP Keep-Alive)",
+        benchmarks: [
+            BenchRow { workload: "Point SELECT", result: "9,826–11,461 req/s", note: "0.08–0.09 ms P50 / 0.19–0.24 ms P99" },
+            BenchRow { workload: "Single INSERT (pooled WAL)", result: "10,713 req/s", note: "0.09 ms P50 / 0.15 ms P99" },
+            BenchRow { workload: "10-Stmt Atomic Batch", result: "72,647 rows/s", note: "0.13 ms P50 / 0.19 ms P99" },
+            BenchRow { workload: "200-Row SELECT (JSON stream)", result: "4,144 req/s", note: "0.23 ms P50 / 0.32 ms P99" },
+        ],
+    }
+}
+
+priv fn proj_bloodpact() -> Project {
+    Project {
+        slug: "bloodpact",
+        name: "bloodpact",
+        version: "v0.3.5",
+        layer: "CONSENSUS & MEMBERSHIP",
+        short_role: "Multi-VSR + PAR & SWIM consensus",
+        headline: "Storage-fault-tolerant consensus verified by Jepsen.",
+        tagline: "Multi-VSR + Protocol-Aware Recovery, SWIM+Lifeguard membership, atomic /v1/txn, and Ed25519 Peer mTLS 1.3.",
+        summary: "bloodpact is a small, auditable distributed consensus and membership engine in 100% pure Blood. Combining Viewstamped Replication with Protocol-Aware Recovery (PAR) and SWIM+Lifeguard, it auto-heals silent disk bit-flips from healthy peers and is verified end-to-end by TigerBeetle-style DST plus official Clojure Jepsen (Knossos & Elle).",
+        highlight_metric: "18k lease GET/s · 0.10 ms 3-node PUT · Jepsen Knossos + Elle",
+        github_url: "https://github.com/mcroydon/bloodpact",
+        bloodmist_role: "bloodpact is the coordination backbone of Distributed Bloodmist — providing linearizable CAS fencing and replicated op logs for bloodrow SQLite primaries, and cluster metadata + HRW membership for b4 4+2 Reed-Solomon storage daemons.",
+        quickstart: "# Check, lint, and run TigerBeetle-style DST linearizability tests\nblood check && blood lint && blood test\n\n# Build native node binary & run 5-node Jepsen chaos + bit-flip suite\nblood build bloodpact.main --opt 3 --lto thin -o target/bloodpact\npython3 tools/jepsen_local.py\n\n# Start a node & run linearizable KV, CAS, or multi-key atomic /v1/txn\n./target/bloodpact node --id 0 --http 127.0.0.1:8100 --peer 127.0.0.1:7100 --data ./n0 --shards 4\ncurl -X POST -H 'Content-Type: application/json' \\\n  -d '{\"ops\":[[\"append\",\"k\",1],[\"r\",\"k\"]]}' http://127.0.0.1:8100/v1/txn",
+        stats: [
+            Stat { value: "18.1k/s", label: "3-node linearizable lease GET" },
+            Stat { value: "0.10 ms", label: "3-node replicated PUT P50" },
+            Stat { value: "PAR", label: "Auto-heals WAL disk bit-flips" },
+            Stat { value: "Jepsen", label: "Knossos + Elle Adya verified" },
+        ],
+        features: [
+            Feature { title: "Multi-VSR + Protocol-Aware Recovery", detail: "Deterministic view rotation, BLAKE3-128 hash-chained WAL, leader read leases (0-RTT reads), and PAR that repairs corrupted WAL sectors from peers." },
+            Feature { title: "Multi-Key Atomic Transactions", detail: "Serializable POST /v1/txn transactions verified by Jepsen Elle list-append workloads and a live Adya cycle-detector CI suite." },
+            Feature { title: "SWIM + Lifeguard & HRW Placement", detail: "Dogpile-resistant suspicion, incarnation self-refutation, and Rendezvous (HRW) placement rings that drive b4 and bloodrow sharding." },
+            Feature { title: "Online Whole-Shard Migration", detail: "Static virtual shards (blake3(key) % S) with online whole-shard migration, pluggable StateMachine trait, and automatic WAL compaction + snapshots." },
+            Feature { title: "AWS-LC Ed25519 Peer mTLS & h2c", detail: "Mutual Ed25519 authentication over statically-linked AWS-LC TLS 1.3 between peers plus multiplexed HTTP/2 (h2c) client APIs." },
+            Feature { title: "3-Tier Verification Pyramid", detail: "In-process sans-I/O DST (pkg/sim) with Wing-Gong oracle, live 5-node SIGKILL/partition/bit-flip chaos harness, and official Clojure Jepsen." },
+        ],
+        bench_title: "Measured 3-Node Local Cluster Performance (Keep-Alive)",
+        benchmarks: [
+            BenchRow { workload: "3-Node Linearizable Lease GET", result: "18,067 ops/s", note: "0.05 ms P50 / 0.08 ms P99" },
+            BenchRow { workload: "3-Node Replicated VSR PUT", result: "0.10 ms P50 / 0.20 ms P99", note: "Durable BLAKE3-chained WAL + quorum ack" },
+            BenchRow { workload: "Jepsen Verification", result: "Knossos + Elle PASS", note: "Partition, SIGSTOP pause, SIGKILL & real WAL bit-flip nemeses" },
+        ],
+    }
+}
+
+priv fn proj_bloodwrk() -> Project {
+    Project {
+        slug: "bloodwrk",
+        name: "bloodwrk",
+        version: "v0.3.4",
+        layer: "HTTP LOAD GENERATOR",
+        short_role: "HTTP/2, TLS 1.3 & H1 benchmark CLI",
+        headline: "High-precision HTTP/2, TLS 1.3 & HTTP/1.1 load testing.",
+        tagline: "Fixed-memory HDR histograms, Coordinated Omission pacing, multiplexed h2/h2c, weighted TOML scenarios, and CI gates.",
+        summary: "Inspired by oha and wrk, bloodwrk is a multi-worker non-blocking HTTP/1.1 and HTTP/2 load generator in pure Blood with zero allocations on the HTTP/1.1 hot path. Benchmark cleartext HTTP, AWS-LC TLS 1.3 (h2 ALPN), h2c, pipelining, or Unix sockets with exact TTFB distributions, live TUI telemetry, and automated CI regression gates.",
+        highlight_metric: "569.7k req/s pipelined · 295.3k req/s H1 · 1.95 ns HDR record",
+        github_url: "https://github.com/mcroydon/bloodwrk",
+        bloodmist_role: "bloodwrk benchmarks and regression-tests bloodbal, bloodmist, bloodrow, and b4 across HTTP/1.1, multiplexed HTTP/2 (h2/h2c), AWS-LC TLS 1.3, and Unix domain sockets — catching throughput or P99 tail-latency regressions in CI.",
+        quickstart: "# Build standalone CLI\nblood build bloodwrk.main --opt 3 --lto thin -o target/bloodwrk\n\n# Multiplexed HTTP/2 over AWS-LC TLS 1.3 (h2 ALPN) or cleartext h2c\n./target/bloodwrk -c 16 -t 4 -d 10s --http2 --max-streams 32 https://127.0.0.1:8443/ok\n./target/bloodwrk -c 16 -t 4 -d 10s --h2 --max-streams 16 http://127.0.0.1:8080/ok\n\n# Open-loop rate pacing + Coordinated Omission + CI regression gate\n./target/bloodwrk -c 32 -t 4 -d 10s -q 20k --latency-correction \\\n  --baseline prev.json --max-p99-reg-pct 10 http://127.0.0.1:8080/ok",
+        stats: [
+            Stat { value: "569.7k/s", label: "Pipelined HTTP/1.1 throughput" },
+            Stat { value: "295.3k/s", label: "Standard keep-alive RPS" },
+            Stat { value: "1.95 ns", label: "HDR histogram record latency" },
+            Stat { value: "h2 / h2c", label: "Multiplexed HTTP/2 + TLS 1.3" },
+        ],
+        features: [
+            Feature { title: "HTTP/1.1, HTTP/2 & AWS-LC TLS 1.3", detail: "Supports plaintext HTTP/1.1, pipelining (--pipeline K), Unix sockets (--unix-socket), statically-linked AWS-LC TLS 1.3 (--ca-cert), and multiplexed h2/h2c (--max-streams)." },
+            Feature { title: "Closed-Loop & Open-Loop Pacing", detail: "Saturate connections like wrk or pace constant rates (-q 20k) with Coordinated Omission latency correction (--latency-correction)." },
+            Feature { title: "Fixed-Memory HDR Histograms", detail: "22.5 KiB per worker, 1 us exact up to 255 us and <=0.39% relative error up to 268 s for both total latency and TTFB, plus exact status breakdowns." },
+            Feature { title: "Weighted TOML Scenarios", detail: "Model realistic mixed GET/POST/header/body traffic distributions declaratively via --scenario workload.toml." },
+            Feature { title: "CI Regression Gates", detail: "Export JSON/CSV reports, diff against --baseline prev.json, and exit 2 automatically on --max-rps-drop-pct, --max-p99-reg-pct, or --max-error-rate." },
+            Feature { title: "Interactive pkg/tui Dashboard", detail: "Live latency histograms, RPS sparklines, and status counters on TTYs with clean automatic plain-text fallback on pipes (--no-tui)." },
+        ],
+        bench_title: "Measured Performance (Apple M2, --opt 3 --lto thin)",
+        benchmarks: [
+            BenchRow { workload: "stats.bench_hdr_record", result: "1.95 ns/iter (~513M/s)", note: "22.5 KiB fixed memory per worker" },
+            BenchRow { workload: "Live keep-alive (c=32, t=4)", result: "295,356 req/s", note: "93 us P50 / 230 us P99, 0 errors" },
+            BenchRow { workload: "Live --pipeline 8 (c=16, t=4)", result: "569,710 req/s", note: "203 us P50 / 437 us P99, 0 errors" },
+            BenchRow { workload: "Open-loop -q 20000 (3:1 TOML)", result: "19,998.9 req/s (99.995%)", note: "47 us P50 / 72 us P99 with Coordinated Omission" },
+        ],
+    }
+}
+
+pub fn all_projects() -> Vec<Project> {
+    [
+        proj_bloodmist(),
+        proj_bloodbal(),
+        proj_petard(),
+        proj_bloodkey(),
+        proj_b4(),
+        proj_bloodrow(),
+        proj_bloodpact(),
+        proj_bloodwrk(),
+    ]
+}
+
+pub fn standalone_projects() -> Vec<Project> {
+    [
+        proj_bloodbal(),
+        proj_petard(),
+        proj_bloodkey(),
+        proj_b4(),
+        proj_bloodrow(),
+        proj_bloodpact(),
+        proj_bloodwrk(),
+    ]
+}
+
+test "catalog has all 8 projects with unique slugs" {
+    let ps = all_projects()
+    assert ps.len() == 8u64
+    for i in 0u64..ps.len() {
+        assert !ps[i].slug.is_empty()
+        assert !ps[i].quickstart.is_empty()
+        assert ps[i].features.len() >= 4u64
+        for j in (i + 1u64)..ps.len() {
+            assert ps[i].slug != ps[j].slug
+        }
+    }
+}
