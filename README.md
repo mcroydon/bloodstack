@@ -7,7 +7,7 @@ Static `blood-web` marketing sites for **`bloodstack.org`** and every project in
 | Hostname | Worker Name | Source Project |
 |---|---|---|
 | `https://bloodstack.org` & `https://www.bloodstack.org` | `bloodstack-org` | Hub overview (`mcroydon/bloodstack`) |
-| `https://bloodmist.bloodstack.org` | `bloodstack-bloodmist` | [`mcroydon/bloodmist`](https://github.com/mcroydon/bloodmist) (`v0.5.19`) |
+| `https://bloodmist.bloodstack.org` | `bloodstack-bloodmist` | [`mcroydon/bloodmist`](https://github.com/mcroydon/bloodmist) (`v0.5.20`) |
 | `https://bloodbal.bloodstack.org` | `bloodstack-bloodbal` | [`mcroydon/bloodbal`](https://github.com/mcroydon/bloodbal) (`v0.4.5`) |
 | `https://petard.bloodstack.org` | `bloodstack-petard` | [`mcroydon/petard`](https://github.com/mcroydon/petard) (`v0.3.12`) |
 | `https://bloodkey.bloodstack.org` | `bloodstack-bloodkey` | [`mcroydon/bloodkey`](https://github.com/mcroydon/bloodkey) (`v0.9.4`) |
@@ -15,7 +15,7 @@ Static `blood-web` marketing sites for **`bloodstack.org`** and every project in
 | `https://bloodrow.bloodstack.org` | `bloodstack-bloodrow` | [`mcroydon/bloodrow`](https://github.com/mcroydon/bloodrow) (`v0.3.7`) |
 | `https://bloodpact.bloodstack.org` | `bloodstack-bloodpact` | [`mcroydon/bloodpact`](https://github.com/mcroydon/bloodpact) (`v0.3.5`) |
 | `https://bloodwrk.bloodstack.org` | `bloodstack-bloodwrk` | [`mcroydon/bloodwrk`](https://github.com/mcroydon/bloodwrk) (`v0.3.4`) |
-| `https://bloodhound.bloodstack.org` | `bloodstack-bloodhound` | [`mcroydon/bloodhound`](https://github.com/mcroydon/bloodhound) (`v0.1.4`) |
+| `https://bloodhound.bloodstack.org` | `bloodstack-bloodhound` | [`mcroydon/bloodhound`](https://github.com/mcroydon/bloodhound) (`v0.1.5`) |
 
 Every site cross-links to every sibling project, `bloodstack.org`, and the interactive live demo at **`https://demo.bloodstack.org`**.
 
