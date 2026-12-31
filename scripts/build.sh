@@ -21,5 +21,5 @@ echo "==> Building bloodstack sitegen binary..."
 echo "==> Generating all 9 static blood-web sites into dist/..."
 ./target/sitegen dist
 
-echo "==> Built 9 static sites (0 B JS, 0 B WASM):"
+echo "==> Built 9 static sites (Tier 1 blood-dom, 0 B WASM):"
 ls -1 dist

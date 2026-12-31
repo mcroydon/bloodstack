@@ -1,6 +1,6 @@
 # bloodstack
 
-Static `blood-web` marketing sites for **`bloodstack.org`** and every project in the Bloodstack ecosystem — generated with **0 bytes of JavaScript** and **0 bytes of WebAssembly** (Tier 0 pure HTML/CSS) by a single pure-Blood static site generator (`Blood 0.0.28`), ready for **Cloudflare Workers Static Assets**.
+Static `blood-web` marketing sites for **`bloodstack.org`** and every project in the Bloodstack ecosystem — generated with **zero user-written JavaScript** and **0 bytes of WebAssembly** (Tier 1 `blood-dom` for persistent Light/Dark theme switching and 1-click CLI copy) by a single pure-Blood static site generator (`Blood 0.0.28`), ready for **Cloudflare Workers Static Assets**.
 
 ## Sites Included
 

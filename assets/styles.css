@@ -18,8 +18,26 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
 }
 
+:root[data-theme="light"] {
+  --bg: #faf7f9;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4edf1;
+  --border: #e5d8e0;
+  --border-accent: rgba(190, 18, 60, 0.42);
+  --text: #191116;
+  --muted: #61505a;
+  --accent: #be123c;
+  --accent-bright: #e11d48;
+  --accent-soft: rgba(190, 18, 60, 0.09);
+  --amber: #b45309;
+  --amber-soft: rgba(217, 119, 6, 0.1);
+  --amber-border: rgba(217, 119, 6, 0.32);
+  --shadow: 0 14px 36px rgba(25, 17, 22, 0.08);
+}
+
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     --bg: #faf7f9;
     --bg-elev: #ffffff;
     --surface: #ffffff;
@@ -136,6 +154,25 @@ a:hover { text-decoration: underline; }
 .eco-nav__demo:hover {
   text-decoration: none;
   opacity: 0.9;
+}
+.eco-nav__theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-left: 4px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.eco-nav__theme:hover {
+  border-color: var(--border-accent);
 }
 
 /* Preview ribbon */
@@ -454,9 +491,28 @@ td code {
 }
 
 /* Code blocks */
+.code-wrap {
+  position: relative;
+}
+.code-copy {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+.code-copy:hover { border-color: var(--border-accent); }
 .code-block {
   margin: 0;
-  padding: 18px 20px;
+  padding: 18px 88px 18px 20px;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: 12px;

@@ -5,6 +5,7 @@ namespace layout
 pub struct SiteAssets {
     pub css_url: str
     pub favicon_url: str
+    pub theme_js_url: str
     pub arch_svg_url: str
     pub screenshot_url: str
     pub wrk_demo_url: str
@@ -51,6 +52,13 @@ priv fn draw_eco_bar(active_slug: str, mut v: web.View<web.NoMsg>) {
                 v.a(catalog.DEMO_URL) { v =>
                     v.class("eco-nav__demo")
                     v.text("Live Demo ->")
+                }
+                v.button { v =>
+                    v.type_attr("button")
+                    v.class("eco-nav__theme")
+                    v.aria_label("Cycle theme: System, Light, Dark")
+                    v.attr("data-theme-cycle", "1")
+                    v.text("◐ Auto")
                 }
             }
         }
@@ -120,7 +128,7 @@ priv fn draw_footer(mut v: web.View<web.NoMsg>) {
         v.class("footer")
         v.div { v =>
             v.p { v =>
-                v.text("Bloodstack — Early Preview on Blood ${catalog.BLOOD_TOOLCHAIN} · MIT License · Generated with 0 B JS by ")
+                v.text("Bloodstack — Early Preview on Blood ${catalog.BLOOD_TOOLCHAIN} · MIT License · 0 B WASM · Built with ")
                 v.a(catalog.BLOOD_WEB_URL) { v => v.target_blank(); v.text("blood-web") }
                 v.text(".")
             }
@@ -151,8 +159,12 @@ priv fn make_head(meta: HeadMeta, assets: SiteAssets) -> web.Head {
     h.canonical = meta.canonical.clone()
     h.theme_color = "#09080b"
     h.color_scheme = "dark light"
+    h.theme_init = true
     h.stylesheet(assets.css_url)
     h.favicon_svg(assets.favicon_url)
+    if !assets.theme_js_url.is_empty() {
+        h.module_script(assets.theme_js_url)
+    }
     h.og = web.OgMeta {
         title: meta.title.clone(),
         description: meta.desc.clone(),
@@ -494,9 +506,18 @@ pub fn project_document(p: catalog.Project, canonical: str, assets: SiteAssets) 
                 v.span { v => v.class("section__kicker"); v.text("QUICKSTART") }
                 v.h2 { v => v.text("Run ${p.name} in seconds") }
             }
-            v.pre { v =>
-                v.class("code-block")
-                v.code { v => v.text(p.quickstart) }
+            v.div { v =>
+                v.class("code-wrap")
+                v.button { v =>
+                    v.type_attr("button")
+                    v.class("code-copy")
+                    v.client_copy(p.quickstart, "Copied")
+                    v.text("Copy")
+                }
+                v.pre { v =>
+                    v.class("code-block")
+                    v.code { v => v.text(p.quickstart) }
+                }
             }
         }
 

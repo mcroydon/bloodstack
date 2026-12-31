@@ -7,13 +7,16 @@ priv fn build_hub(out_root: str) -> () needs { std.sys.Fs, std.sys.Stdio } fails
     let out_dir = "${out_root}/bloodstack"
     let site = web_build.Site.new(out_dir)
     site.origin = catalog.HUB_URL
+    site.runtime_file = "assets/blood-dom.min.js"
     let css_url = site.add_asset("styles.css", "assets/styles.css")?
     let favicon_url = site.add_asset("favicon.svg", "assets/favicon.svg")?
+    let theme_js_url = site.add_asset("theme.js", "assets/theme.js")?
     let arch_url = site.add_asset("bloodmist-architecture.svg", "assets/bloodmist-architecture.svg")?
 
     let assets = layout.SiteAssets {
         css_url: css_url.clone(),
         favicon_url: favicon_url.clone(),
+        theme_js_url: theme_js_url.clone(),
         arch_svg_url: arch_url.clone(),
         screenshot_url: "",
         wrk_demo_url: "",
@@ -23,6 +26,7 @@ priv fn build_hub(out_root: str) -> () needs { std.sys.Fs, std.sys.Stdio } fails
     site.add_page("/404.html", layout.not_found_document("bloodstack.org", "bloodstack", layout.SiteAssets {
         css_url: css_url.clone(),
         favicon_url: favicon_url.clone(),
+        theme_js_url: theme_js_url.clone(),
         arch_svg_url: arch_url.clone(),
         screenshot_url: "",
         wrk_demo_url: "",
@@ -37,8 +41,10 @@ priv fn build_project(out_root: str, p: catalog.Project) -> () needs { std.sys.F
     let out_dir = "${out_root}/${p.slug}"
     let site = web_build.Site.new(out_dir)
     site.origin = p.site_url()
+    site.runtime_file = "assets/blood-dom.min.js"
     let css_url = site.add_asset("styles.css", "assets/styles.css")?
     let favicon_url = site.add_asset("favicon.svg", "assets/favicon.svg")?
+    let theme_js_url = site.add_asset("theme.js", "assets/theme.js")?
 
     let arch_url = if p.slug == "bloodmist" {
         site.add_asset("bloodmist-architecture.svg", "assets/bloodmist-architecture.svg")?
@@ -59,6 +65,7 @@ priv fn build_project(out_root: str, p: catalog.Project) -> () needs { std.sys.F
     site.add_page("/", layout.project_document(p, site.canonical("/"), layout.SiteAssets {
         css_url: css_url.clone(),
         favicon_url: favicon_url.clone(),
+        theme_js_url: theme_js_url.clone(),
         arch_svg_url: arch_url.clone(),
         screenshot_url: shot_url.clone(),
         wrk_demo_url: wrk_url.clone(),
@@ -66,6 +73,7 @@ priv fn build_project(out_root: str, p: catalog.Project) -> () needs { std.sys.F
     site.add_page("/404.html", layout.not_found_document(p.hostname(), p.slug, layout.SiteAssets {
         css_url: css_url.clone(),
         favicon_url: favicon_url.clone(),
+        theme_js_url: theme_js_url.clone(),
         arch_svg_url: arch_url.clone(),
         screenshot_url: shot_url.clone(),
         wrk_demo_url: wrk_url.clone(),
