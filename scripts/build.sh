@@ -18,8 +18,8 @@ echo "==> Locking, checking, linting, and testing Bloodstack site generator..."
 echo "==> Building bloodstack sitegen binary..."
 "$BLOOD_BIN" build sitegen.main --opt 2 -o target/sitegen
 
-echo "==> Generating all 9 static blood-web sites into dist/..."
+echo "==> Generating all 10 static blood-web sites into dist/..."
 ./target/sitegen dist
 
-echo "==> Built 9 static sites (Tier 1 blood-dom, 0 B WASM):"
+echo "==> Built 10 static sites (Tier 1 blood-dom, 0 B WASM):"
 ls -1 dist

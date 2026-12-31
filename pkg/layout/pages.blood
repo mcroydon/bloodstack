@@ -196,7 +196,7 @@ pub fn hub_document(canonical: str, assets: SiteAssets) -> web.Document {
             v.h1 { v => v.text("Standalone systems tools that snap together into an edge cloud.") }
             v.p { v =>
                 v.class("hero__lead")
-                v.text("Bloodstack is a family of high-performance, MIT-licensed infrastructure tools written in Blood — an HTTP/2 reverse proxy, sub-millisecond hardware microVM runtime, Valkey-compatible KV store, 4+2 Reed-Solomon object store, serverless SQLite engine, VSR consensus core, and HTTP/2 load generator. Every tool runs great standalone, and Bloodmist fuses them into one Cloudflare-in-a-box platform.")
+                v.text("Bloodstack is a family of high-performance, MIT-licensed infrastructure tools written in Blood — an HTTP/2 reverse proxy, sub-millisecond hardware microVM runtime, Valkey-compatible KV store, 4+2 Reed-Solomon object store, serverless SQLite engine, VSR consensus core, HTTP/2 load generator, and observability server. Every tool runs great standalone, and Bloodmist fuses them into one Cloudflare-in-a-box platform.")
             }
             v.div { v =>
                 v.class("cta-row")
@@ -220,7 +220,7 @@ pub fn hub_document(canonical: str, assets: SiteAssets) -> web.Document {
             v.class("stats")
             v.div { v =>
                 v.class("stat")
-                v.span { v => v.class("stat__val"); v.text("8 Tools") }
+                v.span { v => v.class("stat__val"); v.text("9 Tools") }
                 v.span { v => v.class("stat__lbl"); v.text("Standalone binaries, shared conventions") }
             }
             v.div { v =>

@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-ALL_SITES=(bloodstack bloodmist bloodbal petard bloodkey b4 bloodrow bloodpact bloodwrk)
+ALL_SITES=(bloodstack bloodmist bloodbal petard bloodkey b4 bloodrow bloodpact bloodwrk bloodhound)
 MODE="dry-run"
 TARGETS=()
 
@@ -22,7 +22,7 @@ for arg in "$@"; do
     -h|--help)
       echo "Usage: $0 [--dry-run | --live] [--all | site1 site2 ...]"
       echo "Sites: ${ALL_SITES[*]}"
-      echo "Defaults to --dry-run across all 9 sites. Pass --live to deploy to Cloudflare Workers."
+      echo "Defaults to --dry-run across all 10 sites. Pass --live to deploy to Cloudflare Workers."
       exit 0
       ;;
     *)

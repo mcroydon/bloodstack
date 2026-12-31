@@ -15,13 +15,14 @@ Static `blood-web` marketing sites for **`bloodstack.org`** and every project in
 | `https://bloodrow.bloodstack.org` | `bloodstack-bloodrow` | [`mcroydon/bloodrow`](https://github.com/mcroydon/bloodrow) (`v0.3.7`) |
 | `https://bloodpact.bloodstack.org` | `bloodstack-bloodpact` | [`mcroydon/bloodpact`](https://github.com/mcroydon/bloodpact) (`v0.3.5`) |
 | `https://bloodwrk.bloodstack.org` | `bloodstack-bloodwrk` | [`mcroydon/bloodwrk`](https://github.com/mcroydon/bloodwrk) (`v0.3.4`) |
+| `https://bloodhound.bloodstack.org` | `bloodstack-bloodhound` | [`mcroydon/bloodhound`](https://github.com/mcroydon/bloodhound) (`v0.1.0`) |
 
 Every site cross-links to every sibling project, `bloodstack.org`, and the interactive live demo at **`https://demo.bloodstack.org`**.
 
 ## Build & Local Preview
 
 ```sh
-# 1. Check, lint, test, and generate all 9 static blood-web sites into dist/<site>/
+# 1. Check, lint, test, and generate all 10 static blood-web sites into dist/<site>/
 ./scripts/build.sh
 
 # 2. Preview any site locally (default: bloodstack on http://127.0.0.1:4173/)
@@ -35,13 +36,13 @@ Every site cross-links to every sibling project, `bloodstack.org`, and the inter
 Each site has a preconfigured Cloudflare Workers Static Assets manifest in `deploy/<site>/wrangler.jsonc` with `custom_domain: true` routing for `<site>.bloodstack.org` (and apex + `www` on `bloodstack`), `404-page` handling, and Workers observability/tracing enabled.
 
 ```sh
-# Verify all 9 Wrangler bundles without publishing (default)
+# Verify all 10 Wrangler bundles without publishing (default)
 ./scripts/deploy.sh --dry-run
 
 # Deploy a single site live
 ./scripts/deploy.sh --live bloodstack
 
-# Deploy all 9 sites live to Cloudflare Workers
+# Deploy all 10 sites live to Cloudflare Workers
 ./scripts/deploy.sh --live --all
 ```
 
@@ -49,7 +50,7 @@ Each site has a preconfigured Cloudflare Workers Static Assets manifest in `depl
 
 ## Uptime Monitor (`monitor/`)
 
-[`monitor/`](monitor/) is a Cloudflare Workers Cron Trigger (`*/5 * * * *`) that probes all 4 distributed tiers of `demo.bloodstack.org` (`/health`, `/r2/_b4/health`, `/sql/health`, `/consensus/health`) plus all 9 `*.bloodstack.org` static sites every 5 minutes, deduplicates state transitions in Workers KV (`MONITOR_STATE`), and sends alert/recovery emails via Cloudflare Email Sending (`monitor@bloodstack.org`) to the `ALERT_TO` Worker secret (never committed to git).
+[`monitor/`](monitor/) is a Cloudflare Workers Cron Trigger (`*/5 * * * *`) that probes all 4 distributed tiers of `demo.bloodstack.org` (`/health`, `/r2/_b4/health`, `/sql/health`, `/consensus/health`) plus all 10 `*.bloodstack.org` static sites every 5 minutes, deduplicates state transitions in Workers KV (`MONITOR_STATE`), and sends alert/recovery emails via Cloudflare Email Sending (`monitor@bloodstack.org`) to the `ALERT_TO` Worker secret (never committed to git).
 
 ```sh
 cd monitor

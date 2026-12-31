@@ -72,6 +72,7 @@ const TARGETS: Target[] = [
   { id: "site-bloodrow", label: "bloodrow.bloodstack.org", url: "https://bloodrow.bloodstack.org/" },
   { id: "site-bloodpact", label: "bloodpact.bloodstack.org", url: "https://bloodpact.bloodstack.org/" },
   { id: "site-bloodwrk", label: "bloodwrk.bloodstack.org", url: "https://bloodwrk.bloodstack.org/" },
+  { id: "site-bloodhound", label: "bloodhound.bloodstack.org", url: "https://bloodhound.bloodstack.org/" },
 ];
 
 const STATE_KEY = "monitor:snapshot:v1";

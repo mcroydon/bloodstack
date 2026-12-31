@@ -357,6 +357,44 @@ priv fn proj_bloodwrk() -> Project {
     }
 }
 
+priv fn proj_bloodhound() -> Project {
+    Project {
+        slug: "bloodhound",
+        name: "bloodhound",
+        version: "v0.1.0",
+        layer: "OBSERVABILITY & APM",
+        short_role: "OTLP traces, metrics, logs & alerts",
+        headline: "Datadog-in-a-box for Bloodstack — one 8.7 MB binary.",
+        tagline: "Native OTLP/HTTP traces, metrics & logs, Prometheus scraping, synthetic monitors, webhook alerts, embedded blood-web UI, and live TUI.",
+        summary: "bloodhound is a pure-Blood observability, tracing, metrics, logging, and alerting server with zero external dependencies. Point any Bloodstack service's OTEL_EXPORTER_OTLP_ENDPOINT straight at it to get Golden Signals (Rate, Errors, Duration), distributed span waterfalls, trace-correlated log streaming, Prometheus /metrics scraping, and firing-to-resolved webhook alerts backed by pure-Blood bsqlite.",
+        highlight_metric: "OTLP + Prometheus + Logs + Alerts · 8.7 MB binary · HTTP/2 + AWS-LC TLS",
+        github_url: "https://github.com/mcroydon/bloodhound",
+        bloodmist_role: "bloodhound is the unified observability plane for Bloodstack — ingesting OTLP/HTTP traces from bloodmist, bloodbal, bloodkey, b4, bloodrow, and bloodpact, scraping their Prometheus /metrics endpoints, monitoring public endpoints like demo.bloodstack.org, and rendering live span waterfalls and Golden Signals in both its embedded blood-web UI and --top TUI.",
+        quickstart: "# Build single binary (server, query CLI, embedded web UI & --top TUI)\n./scripts/build.sh\n\n# Start observability server (OTLP/HTTP + Prometheus + Logs + Embedded UI)\n./target/bloodhound server --config examples/bloodhound.toml\n\n# Point any Bloodstack service at bloodhound\nOTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318/v1/traces \\\n  ./target/bloodbal --listen 127.0.0.1:8080 --upstream 127.0.0.1:3000\n\n# Open http://127.0.0.1:4318/ or attach the live terminal TUI\n./target/bloodhound --top --target 127.0.0.1:4318",
+        stats: [
+            Stat { value: "8.7 MB", label: "Self-contained native binary" },
+            Stat { value: "4-in-1", label: "Traces, Metrics, Logs & Alerts" },
+            Stat { value: "SQLite 3", label: "Pure-Blood bsqlite WAL storage" },
+            Stat { value: "0 Unsafe", label: "Pure Blood · HTTP/2 + AWS-LC" },
+        ],
+        features: [
+            Feature { title: "Native OTLP/HTTP Ingest", detail: "Ingests OpenTelemetry JSON traces (/v1/traces), metrics (/v1/metrics), and logs (/v1/logs + NDJSON) directly from Bloodstack daemons with optional constant-time Bearer token auth." },
+            Feature { title: "Golden Signals & Span Waterfalls", detail: "Computes per-service Rate, Errors, and Duration (avg & max latency) and renders nested parent/child trace waterfalls with correlated logs by trace_id." },
+            Feature { title: "Prometheus Scraping & Self-Metrics", detail: "Actively scrapes Prometheus 0.0.4 /metrics targets from bloodhound.toml on per-target intervals while exposing its own /metrics exposition." },
+            Feature { title: "Synthetic Monitors & Alert Webhooks", detail: "Probes HTTP targets on configurable intervals with pending/firing/resolved state deduplication (for_checks) and JSON webhook notifications." },
+            Feature { title: "Embedded blood-web UI & Live SSE", detail: "Serves a zero-build dark/light observability console at / (Overview, Trace Explorer, Metrics, Live Tail Logs via SSE, Monitors & Alerts) right from the binary." },
+            Feature { title: "HTTP/2, AWS-LC TLS 1.3 & --top TUI", detail: "Non-blocking Poll server supporting h2 ALPN over statically-linked AWS-LC TLS 1.3 and cleartext h2c, plus bloodhound query CLI and --top live TUI." },
+        ],
+        bench_title: "Architecture & Verification Highlights",
+        benchmarks: [
+            BenchRow { workload: "Binary Footprint (macOS arm64)", result: "8.7 MB single binary", note: "0 dynamic libssl/libcrypto; only libSystem.B.dylib" },
+            BenchRow { workload: "Pure Sans-I/O Cores (pkg/otlp, pkg/alert)", result: "caps: [] (zero I/O)", note: "OTLP JSON, Prometheus 0.0.4 & alert state machine" },
+            BenchRow { workload: "Storage & Retention (pkg/store)", result: "Pure-Blood bsqlite WAL", note: "Indexed spans, metrics, logs & alerts + TTL/row pruning" },
+            BenchRow { workload: "Live E2E Verification", result: "7/7 wire probes PASS", note: "OTLP, Bearer auth, logs, Prometheus, firing->resolved webhooks, h2c" },
+        ],
+    }
+}
+
 pub fn all_projects() -> Vec<Project> {
     [
         proj_bloodmist(),
@@ -367,6 +405,7 @@ pub fn all_projects() -> Vec<Project> {
         proj_bloodrow(),
         proj_bloodpact(),
         proj_bloodwrk(),
+        proj_bloodhound(),
     ]
 }
 
@@ -379,12 +418,13 @@ pub fn standalone_projects() -> Vec<Project> {
         proj_bloodrow(),
         proj_bloodpact(),
         proj_bloodwrk(),
+        proj_bloodhound(),
     ]
 }
 
-test "catalog has all 8 projects with unique slugs" {
+test "catalog has all 9 projects with unique slugs" {
     let ps = all_projects()
-    assert ps.len() == 8u64
+    assert ps.len() == 9u64
     for i in 0u64..ps.len() {
         assert !ps[i].slug.is_empty()
         assert !ps[i].quickstart.is_empty()
