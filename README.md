@@ -15,7 +15,7 @@ Static `blood-web` marketing sites for **`bloodstack.org`** and every project in
 | `https://bloodrow.bloodstack.org` | `bloodstack-bloodrow` | [`mcroydon/bloodrow`](https://github.com/mcroydon/bloodrow) (`v0.3.7`) |
 | `https://bloodpact.bloodstack.org` | `bloodstack-bloodpact` | [`mcroydon/bloodpact`](https://github.com/mcroydon/bloodpact) (`v0.3.5`) |
 | `https://bloodwrk.bloodstack.org` | `bloodstack-bloodwrk` | [`mcroydon/bloodwrk`](https://github.com/mcroydon/bloodwrk) (`v0.3.4`) |
-| `https://bloodhound.bloodstack.org` | `bloodstack-bloodhound` | [`mcroydon/bloodhound`](https://github.com/mcroydon/bloodhound) (`v0.1.0`) |
+| `https://bloodhound.bloodstack.org` | `bloodstack-bloodhound` | [`mcroydon/bloodhound`](https://github.com/mcroydon/bloodhound) (`v0.1.1`) |
 
 Every site cross-links to every sibling project, `bloodstack.org`, and the interactive live demo at **`https://demo.bloodstack.org`**.
 
