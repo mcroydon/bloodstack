@@ -15,10 +15,11 @@ priv fn draw_brand_svg(mut v: web.View<web.NoMsg>) {
         v.class("brand__icon")
         v.aria_hidden()
         v.svg_rect { v =>
-            v.attr("x", "2.5"); v.attr("y", "2.5"); v.attr("width", "27"); v.attr("height", "27"); v.attr("rx", "6")
-            v.attr("fill", "none"); v.attr("stroke", "currentColor"); v.attr("stroke-width", "2.2")
+            v.attr("x", "3"); v.attr("y", "3"); v.attr("width", "26"); v.attr("height", "26"); v.attr("rx", "6")
+            v.attr("fill", "none"); v.attr("stroke", "currentColor"); v.attr("stroke-width", "2.5")
         }
-        v.svg_path_with("M 16 8 C 16 8 10.5 14.8 10.5 18.6 A 5.5 5.5 0 0 0 21.5 18.6 C 21.5 14.8 16 8 16 8 Z") { v =>
+        v.svg_rect { v =>
+            v.attr("x", "11"); v.attr("y", "11"); v.attr("width", "10"); v.attr("height", "10"); v.attr("rx", "2")
             v.attr("fill", "#e11d48")
         }
     }
