@@ -47,6 +47,17 @@ Each site has a preconfigured Cloudflare Workers Static Assets manifest in `depl
 
 *(Ensure `bloodstack.org` is an active zone in your Cloudflare account so Workers Custom Domains can automatically provision DNS records and TLS certificates on deploy.)*
 
+## Uptime Monitor (`monitor/`)
+
+[`monitor/`](monitor/) is a Cloudflare Workers Cron Trigger (`*/5 * * * *`) that probes all 4 distributed tiers of `demo.bloodstack.org` (`/health`, `/r2/_b4/health`, `/sql/health`, `/consensus/health`) plus all 9 `*.bloodstack.org` static sites every 5 minutes, deduplicates state transitions in Workers KV (`MONITOR_STATE`), and sends alert/recovery emails via Cloudflare Email Sending (`monitor@bloodstack.org`) to the `ALERT_TO` Worker secret (never committed to git).
+
+```sh
+cd monitor
+npx wrangler types
+npx wrangler secret put ALERT_TO   # set destination alert email
+npx wrangler deploy
+```
+
 ## License
 
 MIT — Copyright (c) 2026 Matt Croydon. Built with [`anomalyco/blood-web`](https://github.com/anomalyco/blood-web).

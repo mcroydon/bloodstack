@@ -1,0 +1,29 @@
+{
+  "name": "bloodstack-monitor",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "vars": {
+    "ALERT_FROM": "monitor@bloodstack.org"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MONITOR_STATE",
+      "id": "05e8ea32e6e9478680b871f9c977b820"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ]
+}
