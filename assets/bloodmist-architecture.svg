@@ -65,7 +65,7 @@
   <!-- Header -->
   <g class="sans">
     <path d="M 38 35 C 38 35 30 45 30 50.5 A 8 8 0 0 0 46 50.5 C 46 45 38 35 38 35 Z" fill="#dc2626" filter="url(#glow)"/>
-    <text x="56" y="51" class="title">BLOODMIST v0.5.20 ARCHITECTURE</text>
+    <text x="56" y="51" class="title">BLOODMIST v0.5.21 ARCHITECTURE</text>
     <text x="56" y="68" class="subtitle">Blood 0.0.28  •  0 Unsafe  •  AWS-LC TLS 1.3 &amp; Crypto  •  End-to-End HTTP/2  •  Ed25519 Peer mTLS  •  Durable Objects  •  bloodhound APM</text>
   </g>
 
@@ -238,6 +238,6 @@
   <!-- ==================== BOTTOM OBSERVABILITY & DEPLOY BAR ==================== -->
   <rect x="24" y="598" width="1152" height="46" rx="10" fill="url(#otelGrad)" stroke="#7f1d1d" stroke-width="1.2"/>
   <circle cx="48" cy="621" r="5" fill="#ef4444" filter="url(#glow)"/>
-  <text x="64" y="625" class="sans card-title">bloodhound v0.1.5 Observability</text>
+  <text x="64" y="625" class="sans card-title">bloodhound v0.1.6 Observability</text>
   <text x="296" y="625" class="mono card-sub" style="fill:#cbd5e1;font-size:10.1px;">OTLP/gRPC + HTTP/Protobuf &amp; JSON • Prometheus • Time-Series SVG • b4 Cold Archive • /observability UI</text>
 </svg>
