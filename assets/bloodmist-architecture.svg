@@ -65,8 +65,8 @@
   <!-- Header -->
   <g class="sans">
     <path d="M 38 35 C 38 35 30 45 30 50.5 A 8 8 0 0 0 46 50.5 C 46 45 38 35 38 35 Z" fill="#dc2626" filter="url(#glow)"/>
-    <text x="56" y="51" class="title">BLOODMIST v0.5.17 ARCHITECTURE</text>
-    <text x="56" y="68" class="subtitle">Blood 0.0.28  •  0 Unsafe  •  AWS-LC TLS 1.3 &amp; Crypto  •  End-to-End HTTP/2  •  Ed25519 Peer mTLS  •  Durable Objects  •  D1 Compat</text>
+    <text x="56" y="51" class="title">BLOODMIST v0.5.18 ARCHITECTURE</text>
+    <text x="56" y="68" class="subtitle">Blood 0.0.28  •  0 Unsafe  •  AWS-LC TLS 1.3 &amp; Crypto  •  End-to-End HTTP/2  •  Ed25519 Peer mTLS  •  Durable Objects  •  bloodhound APM</text>
   </g>
 
   <!-- Right header badge -->
@@ -157,7 +157,7 @@
   <rect x="628" y="84" width="548" height="500" rx="12" fill="url(#panelBg)" stroke="#4c151d" stroke-width="1.2"/>
   <text x="648" y="110" class="sans panel-title">MODE 2: DISTRIBUTED CLUSTER</text>
   <rect x="960" y="94" width="198" height="22" rx="11" fill="#2d0f15" stroke="#dc2626" stroke-width="1"/>
-  <text x="1059" y="109" text-anchor="middle" class="mono pill-text">14-PROC HA • ED25519 mTLS</text>
+  <text x="1059" y="109" text-anchor="middle" class="mono pill-text">15-PROC HA • ED25519 mTLS</text>
 
   <!-- Client box (Right) -->
   <rect x="702" y="128" width="400" height="42" rx="8" fill="url(#cardGrad)" stroke="#52525b" stroke-width="1"/>
@@ -238,6 +238,6 @@
   <!-- ==================== BOTTOM OBSERVABILITY & DEPLOY BAR ==================== -->
   <rect x="24" y="598" width="1152" height="46" rx="10" fill="url(#otelGrad)" stroke="#7f1d1d" stroke-width="1.2"/>
   <circle cx="48" cy="621" r="5" fill="#ef4444" filter="url(#glow)"/>
-  <text x="64" y="625" class="sans card-title">Observability &amp; Hardening</text>
-  <text x="252" y="625" class="mono card-sub" style="fill:#cbd5e1;font-size:10.2px;">pkg/otel (W3C traceparent → OTLP/HTTP) • Prometheus /metrics • --top TUIs • Zero-Egress 2 GB KVM Blueprint</text>
+  <text x="64" y="625" class="sans card-title">bloodhound v0.1.3 Observability</text>
+  <text x="296" y="625" class="mono card-sub" style="fill:#cbd5e1;font-size:10.1px;">Live OTLP/HTTP (W3C traceparent) • Prometheus Scrapes • HDR P50/P95/P99 • b4 Cold Archive • /observability UI</text>
 </svg>
