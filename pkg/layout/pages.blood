@@ -364,7 +364,7 @@ pub fn hub_document(canonical: str, assets: SiteAssets) -> web.Document {
 
     let h = make_head(HeadMeta {
         title: "Bloodstack — Standalone High-Performance Edge Tools in Pure Blood",
-        desc: "A suite of standalone, high-performance systems tools in pure Blood 0.0.28 (bloodbal, petard, bloodkey, b4, bloodrow, bloodpact, bloodwrk) united by Bloodmist. Early preview, MIT licensed.",
+        desc: "A suite of standalone, high-performance systems tools in pure Blood 0.0.30 (bloodbal, petard, bloodkey, b4, bloodrow, bloodpact, bloodwrk) united by Bloodmist. Early preview, MIT licensed.",
         canonical: canonical.clone(),
         site_name: "Bloodstack",
     }, assets)
