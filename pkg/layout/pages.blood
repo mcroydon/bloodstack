@@ -113,6 +113,11 @@ priv fn draw_eco_directory(active_slug: str, mut v: web.View<web.NoMsg>) {
                     v.span { v => v.class("eco-tile__role"); v.text(p.short_role) }
                 }
             }
+            v.a(catalog.BROWSER_TRY_URL) { v =>
+                v.class("eco-tile")
+                v.span { v => v.class("eco-tile__name"); v.text("bloodmist /try/ (WASM) ->") }
+                v.span { v => v.class("eco-tile__role"); v.text("Run Bloodmist locally in your tab (1 MB WASM)") }
+            }
             v.a(catalog.DEMO_URL) { v =>
                 v.class("eco-tile")
                 v.span { v => v.class("eco-tile__name"); v.text("demo.bloodstack.org ->") }
@@ -200,12 +205,16 @@ pub fn hub_document(canonical: str, assets: SiteAssets) -> web.Document {
             }
             v.div { v =>
                 v.class("cta-row")
-                v.a(catalog.DEMO_URL) { v =>
+                v.a(catalog.BROWSER_TRY_URL) { v =>
                     v.class("btn btn--primary")
-                    v.text("Launch Live Demo (demo.bloodstack.org)")
+                    v.text("Try Bloodmist in Your Browser (1 MB WASM)")
+                }
+                v.a(catalog.DEMO_URL) { v =>
+                    v.class("btn")
+                    v.text("Live OVH Cluster Demo")
                 }
                 v.a("https://bloodmist.${catalog.HUB_DOMAIN}") { v =>
-                    v.class("btn")
+                    v.class("btn btn--ghost")
                     v.text("Explore Bloodmist")
                 }
                 v.a(catalog.STACK_REPO_URL) { v =>
@@ -387,18 +396,34 @@ pub fn project_document(p: catalog.Project, canonical: str, assets: SiteAssets) 
             v.p { v => v.class("hero__lead"); v.text(p.summary) }
             v.div { v =>
                 v.class("cta-row")
-                v.a(p.github_url) { v =>
-                    v.class("btn btn--primary")
-                    v.target_blank()
-                    v.text("View ${p.name} on GitHub")
-                }
-                v.a(catalog.DEMO_URL) { v =>
-                    v.class("btn")
-                    v.text("Try Live in demo.bloodstack.org")
-                }
-                v.a(catalog.HUB_URL) { v =>
-                    v.class("btn btn--ghost")
-                    v.text("All Bloodstack Tools")
+                if p.slug == "bloodmist" {
+                    v.a("/try/") { v =>
+                        v.class("btn btn--primary")
+                        v.text("Try in Browser (1 MB WASM)")
+                    }
+                    v.a(catalog.DEMO_URL) { v =>
+                        v.class("btn")
+                        v.text("Live OVH Cluster Demo")
+                    }
+                    v.a(p.github_url) { v =>
+                        v.class("btn btn--ghost")
+                        v.target_blank()
+                        v.text("GitHub")
+                    }
+                } else {
+                    v.a(p.github_url) { v =>
+                        v.class("btn btn--primary")
+                        v.target_blank()
+                        v.text("View ${p.name} on GitHub")
+                    }
+                    v.a(catalog.DEMO_URL) { v =>
+                        v.class("btn")
+                        v.text("Try Live in demo.bloodstack.org")
+                    }
+                    v.a(catalog.HUB_URL) { v =>
+                        v.class("btn btn--ghost")
+                        v.text("All Bloodstack Tools")
+                    }
                 }
             }
         }
@@ -424,8 +449,10 @@ pub fn project_document(p: catalog.Project, canonical: str, assets: SiteAssets) 
                     v.class("media-frame")
                     v.img(assets.screenshot_url, "Bloodmist Live Edge Console powered by blood-web wasm32") { _ => () }
                     v.figcaption { v =>
-                        v.text("Live blood-web Edge Console with Shared Durable Object counter and 0-cap Lua microVM playground — ")
-                        v.a(catalog.DEMO_URL) { v => v.text("try it live at demo.bloodstack.org") }
+                        v.text("Live blood-web Edge Console with Shared Durable Object counter and Lua playground — ")
+                        v.a("/try/") { v => v.text("launch locally in your browser (1 MB WASM)") }
+                        v.text(" or ")
+                        v.a(catalog.DEMO_URL) { v => v.text("try the 15-process OVH cluster at demo.bloodstack.org") }
                     }
                 }
                 v.figure { v =>
