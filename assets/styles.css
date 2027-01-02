@@ -141,6 +141,22 @@ a:hover { text-decoration: underline; }
   border-color: var(--border-accent);
   font-weight: 700;
 }
+.eco-nav__try {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-accent);
+  padding: 4px 10px;
+  border-radius: 7px;
+  margin-left: 6px;
+}
+.eco-nav__try:hover {
+  text-decoration: none;
+  background: var(--accent);
+  color: #fff;
+}
 .eco-nav__demo {
   font-family: var(--mono);
   font-size: 0.76rem;
@@ -149,7 +165,7 @@ a:hover { text-decoration: underline; }
   background: var(--accent);
   padding: 5px 11px;
   border-radius: 7px;
-  margin-left: 6px;
+  margin-left: 4px;
 }
 .eco-nav__demo:hover {
   text-decoration: none;
@@ -610,5 +626,5 @@ td code {
 @media (max-width: 720px) {
   .eco-bar__inner { padding: 10px 14px; }
   .page { padding: 24px 14px 56px; }
-  .eco-nav__demo { margin-left: 0; }
+  .eco-nav__try, .eco-nav__demo { margin-left: 0; }
 }

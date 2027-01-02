@@ -49,6 +49,10 @@ priv fn draw_eco_bar(active_slug: str, mut v: web.View<web.NoMsg>) {
                         v.text(p.name)
                     }
                 }
+                v.a(catalog.BROWSER_TRY_URL) { v =>
+                    v.class("eco-nav__try")
+                    v.text("Try in Browser")
+                }
                 v.a(catalog.DEMO_URL) { v =>
                     v.class("eco-nav__demo")
                     v.text("Live Demo ->")
@@ -76,8 +80,14 @@ priv fn draw_preview_banner(mut v: web.View<web.NoMsg>) {
                     v.text("Built on Blood ${catalog.BLOOD_TOOLCHAIN} (pre-1.0, MIT licensed). High-performance standalone systems software — actively evolving and not yet production-hardened.")
                 }
             }
-            v.a(catalog.DEMO_URL) { v =>
-                v.text("Try the live stack at demo.bloodstack.org ->")
+            v.div { v =>
+                v.a(catalog.BROWSER_TRY_URL) { v =>
+                    v.text("Try in Browser (WASM)")
+                }
+                v.text(" · ")
+                v.a(catalog.DEMO_URL) { v =>
+                    v.text("Live OVH Cluster ->")
+                }
             }
         }
     }
